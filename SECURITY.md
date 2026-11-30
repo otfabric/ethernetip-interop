@@ -14,8 +14,8 @@ Vulnerabilities in the bundled implementations themselves (OpENer, EIPScanner, c
 
 | Version | Supported |
 |---------|-----------|
-| v0.8.x (latest) | Yes |
-| < v0.8 | No |
+| v0.9.x (latest) | Yes |
+| < v0.9 | No |
 
 ## Security Considerations
 
