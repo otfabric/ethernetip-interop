@@ -27,6 +27,23 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.9.1
+
+**Date:** 2026-11-30
+**Previous release:** v0.9.0
+
+### Changed
+
+- **own/go-ethernetip** (`ethernetip-interop-otfabric`, not part of a release): go.mod requires go-ethernetip v0.10.0 (v0.8.1 at v0.9.0; #37, #38 and #40, unreleased until now, moved it to v0.8.2, v0.8.3 and v0.9.0). The adapter's sources are unchanged; `make -f own/go-ethernetip/Makefile test` (vet and race tests) passes against v0.10.0. go-ethernetip v0.10.0 (engineering policy 1.7) adds a decision point and security events that the image does not set, so its server still serves every client. Its server now ends request contexts with their TCP connection, and application code that ends its goroutine no longer leaves sessions or connections open; the image's `OnWrite` callbacks return normally and it waits on no request context, so its answers do not change.
+
+### Docs
+
+- SECURITY.md names v0.9.x as the supported line (it still said v0.8.x).
+
+The reference images are unchanged in content (same pins); they are rebuilt and published as `v0.9.1`.
+
+---
+
 ## v0.9.0
 
 **Date:** 2026-11-15
