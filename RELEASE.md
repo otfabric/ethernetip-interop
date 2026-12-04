@@ -27,6 +27,20 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.9.2
+
+**Date:** 2026-12-04
+**Previous release:** v0.9.1
+
+### Changed
+
+- The gologix, lokieip and cbsigma adapters' `go.mod` declare `go 1.26.0` (was `go 1.24`), the organisation's Go floor from otfabric/engineering policy 1.9 (GO-001). The adapters were already built with Go 1.27.4 (`golang:1.27.4-trixie`, by digest); only the language version and the default `GODEBUG` settings of their binaries follow the new directive. Their sources, upstream pins and `go.sum` are unchanged; `go mod tidy` changes nothing else, and `go build` and `go vet` pass (the adapters have no Go tests).
+- otfabric/engineering policy 1.9: `.otfabric/policy.yaml`, the policy workflow (`otfabric-policy@v1.9.0`) and AGENTS.md (was 1.7).
+
+The reference images keep their pins; they are rebuilt and published as `v0.9.2`.
+
+---
+
 ## v0.9.1
 
 **Date:** 2026-11-30
