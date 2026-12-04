@@ -1,6 +1,6 @@
 module ethernetip-interop/adapters/cbsigma
 
-go 1.24
+go 1.26.0
 
 require github.com/cB-Sigma/enip v0.2.1
 

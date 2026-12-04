@@ -1,6 +1,6 @@
 module ethernetip-interop/adapters/gologix
 
-go 1.24
+go 1.26.0
 
 require github.com/danomagnum/gologix v0.44.0-beta
 
