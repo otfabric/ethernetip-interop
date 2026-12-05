@@ -469,7 +469,7 @@ func ioOp(ctx context.Context, cl *client.Client, res result, cfg scanner.IOConf
 		firstMu sync.Mutex
 		first   []byte
 	)
-	cfg.OnInput = func(data []byte, _ bool) {
+	cfg.OnInput = func(data []byte, _ bool, _ uint64) {
 		firstMu.Lock()
 		defer firstMu.Unlock()
 		if first == nil {
