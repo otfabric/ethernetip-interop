@@ -22,3 +22,4 @@ coverage.out
 /adapters/gologix/gologix
 /adapters/lokieip/lokieip
 /adapters/cbsigma/cbsigma
+/own/go-ethernetip/go-ethernetip
