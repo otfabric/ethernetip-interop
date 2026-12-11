@@ -51,6 +51,8 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 - **A failure on `main` opens an issue.** When CI (nightly), Upstream (daily) or Policy (push to `main`) fails, the run opens "<workflow> failed on main", or comments on it while it is open (`failure-on-main.yml`).
 - **New TESTING.md**: commands, outcomes, tiers, and what a failure on `main` means.
 
+---
+
 ## v0.9.3
 
 **Date:** 2026-12-11
