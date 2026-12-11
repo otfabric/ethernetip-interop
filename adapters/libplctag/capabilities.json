@@ -5,8 +5,8 @@
   "protocol": "ethernetip",
   "upstream": {
     "name": "libplctag",
-    "version": "2.7.2",
-    "revision": "7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed",
+    "version": "2.7.3",
+    "revision": "1db46c3f3763d9711104dc09f005d0687f0ad2ab",
     "license": "MPL-2.0 OR LGPL-2.0-or-later",
     "language": "C",
     "independentEngine": true

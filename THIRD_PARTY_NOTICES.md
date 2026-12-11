@@ -100,7 +100,7 @@ imports it.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| cpppo ((c) 2013 Hard Consulting Corporation; Dominion Research & Development Corp.) | 5.2.5 (PyPI wheel SHA-256 `0257ba393f1e2bdd06ea712cead740e496c802b3e5275c1995ee2df31f29ed1c`; tag commit `f7c224bbb2389bd26d0088eeb1a93db3a5c4858f`) | GPL-3.0 (cpppo is dual-licensed: GPL-3.0 or a negotiated proprietary licence; used here under the GPL) | https://github.com/pjkundert/cpppo |
+| cpppo ((c) 2013 Hard Consulting Corporation; Dominion Research & Development Corp.) | 5.8.0 (PyPI wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640`; tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`) | GPL-3.0 (cpppo is dual-licensed: GPL-3.0 or a negotiated proprietary licence; used here under the GPL) | https://github.com/pjkundert/cpppo |
 | greenery (Sam Hughes, "qntm") | 2.1 (PyPI sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1`) | MIT | https://github.com/qntm/greenery |
 | Python | 3.14.10 (official `python:3.14.10-slim-trixie` image) | PSF-2.0 | https://www.python.org |
 | Adapter | this repository, `adapters/cpppo/` | GPL-3.0-or-later | https://github.com/otfabric/ethernetip-interop |
@@ -123,7 +123,7 @@ in this repository at the release tag (`adapters/cpppo/`) and in the image at
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| libplctag ((c) Kyle Hayes and contributors), linked statically into the adapter, and its PLC simulator `ab_server` | v2.7.2, `7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed`, GitHub archive SHA-256 `ed1f7869fa266df1bc266b9d135cd09d53dc392e557edb9986b2e172c84eb752` | MPL-2.0 OR LGPL-2.0-or-later (used under MPL-2.0) | https://github.com/libplctag/libplctag |
+| libplctag ((c) Kyle Hayes and contributors), linked statically into the adapter, and its PLC simulator `ab_server` | v2.7.3, `1db46c3f3763d9711104dc09f005d0687f0ad2ab`, GitHub archive SHA-256 `80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1` | MPL-2.0 OR LGPL-2.0-or-later (used under MPL-2.0) | https://github.com/libplctag/libplctag |
 | Adapter | this repository, `adapters/libplctag/` | MIT | https://github.com/otfabric/ethernetip-interop |
 | Base system | Debian trixie-slim | various; see `/usr/share/doc/*/copyright` in the image | https://www.debian.org |
 

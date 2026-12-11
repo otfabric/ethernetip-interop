@@ -27,6 +27,30 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.9.4
+
+**Date:** unreleased
+**Previous release:** v0.9.3
+
+### Changed
+
+- **Every pin behind the latest upstream is updated** (#39):
+  - **cpppo 5.2.5 → 5.8.0** (wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640`, tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`). The licence is unchanged, the same dual GPL-3.0 text, and the image keeps using it under the GPL. The dependency `crypto_licensing`, already declared in 5.2.5, is still not installed: no cpppo module imports it. cpppo still declares the Identity's vendor id, device type and product code as INT, so the adapter keeps refusing values above 32767.
+  - **pylogix 1.1.7 → 1.1.8** (wheel SHA-256 `6ad22342bde7fc6672fd7ad25e4a3fd5b6f04f803c474f7a8834a8bdd558a4ba`, tag commit `7c0eb33d297a231eee947f7a4b8fc3096469ce49`). `pylogix/eip.py` is unchanged, so dmroeder/pylogix#273 (#31) stands.
+  - **Base images, by digest** (recorded 2026-12-11): debian trixie-slim, python 3.14.10-slim-trixie, golang 1.27.5-trixie, rust 1.100.0-slim-trixie, node 24.22.3-trixie-slim, eclipse-temurin 21.0.13_9-jre-noble, the .NET 10 SDK and runtime, and the tooling's python 3.12.16-slim. Each tag had moved to a new digest.
+  - The evidence links of the known differences point to the new revisions, at the same code.
+  - Two unit tests of `check-versions` no longer depend on the digest being pinned.
+- **libplctag 2.7.2 → 2.7.3** (`1db46c3f3763d9711104dc09f005d0687f0ad2ab`, GitHub archive SHA-256 `80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1`; licence files unchanged), adapter and `ab_server` (#55).
+  - libplctag 2.7.3 sends the route of Unconnected_Send, which 2.7.2 left out.
+  - Its `ab_server` accepts a RegisterSession with a non-zero sender context.
+  - These two fixes remove 11 known differences: `etherip -> libplctag` logix-write, four `cbsigma -> libplctag` cases, and three `libplctag -> cbsigma` and three `libplctag -> otfabric` generic cases.
+  - `etherip -> libplctag` logix-read is still known, now for its real reason (no LINT or LREAL), and `libplctag -> opener` for OpENer's 0x08 to Unconnected_Send.
+- **The libplctag adapter's raw requests set `allow_packing=0`.** libplctag 2.7.3 packs even a single request in a Multiple Service Packet. When the target refuses that packet, 2.7.3 retries until the timeout instead of returning the reply, which made `libplctag -> opener` error-status and `libplctag -> gologix` get-attributes-all time out. The request is now the one the operation names.
+- **The etherip image fetches its Maven plugins from Google's mirror of Maven Central** in the workflows (`MAVEN_MIRROR`), with strict checksums. Maven Central answered 429 to shared runners, and the build failed after five retries. Local builds still use Maven Central.
+- **otfabric/engineering policy 1.11** (was 1.9): `.otfabric/policy.yaml`, AGENTS.md, and the policy workflow with otfabric-policy v1.11.2.
+- **A failure on `main` opens an issue.** When CI (nightly), Upstream (daily) or Policy (push to `main`) fails, the run opens "<workflow> failed on main", or comments on it while it is open (`failure-on-main.yml`).
+- **New TESTING.md**: commands, outcomes, tiers, and what a failure on `main` means.
+
 ## v0.9.3
 
 **Date:** 2026-12-11

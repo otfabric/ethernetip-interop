@@ -20,7 +20,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
   "adapter": "cpppo",
   "adapterVersion": "v0.1.0",
   "protocol": "ethernetip",
-  "upstream": { "name": "cpppo", "version": "5.2.5", "revision": "f7c224bbb2389bd26d0088eeb1a93db3a5c4858f",
+  "upstream": { "name": "cpppo", "version": "5.8.0", "revision": "bce7a505fd5be7ee0af0b20b3c71e43b50047b89",
                 "license": "GPL-3.0", "language": "Python", "independentEngine": true },
   "roles": { "server": true, "client": true },
   "fixtures": ["logix"],
@@ -69,14 +69,14 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 
 | | opener | eipscanner | cpppo | pycomm3 |
 |---|:-:|:-:|:-:|:-:|
-| Upstream | OpENer 2.3-592 (C) | EIPScanner 1.3.0-33 (C++) | cpppo 5.2.5 (Python) | pycomm3 1.2.16 (Python) |
+| Upstream | OpENer 2.3-592 (C) | EIPScanner 1.3.0-33 (C++) | cpppo 5.8.0 (Python) | pycomm3 1.2.16 (Python) |
 | Server (target) | yes | no | yes | no |
 | Client (originator) | no | yes | yes | yes |
 | Fixtures served | `opener-sample` | | `logix` | |
 
 | | libplctag | gologix | pylogix | etherip | eiprs | nodeeip | eeip | lokieip | cbsigma |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Upstream | libplctag 2.7.2 (C) | gologix 0.44.0-beta (Go) | pylogix 1.1.7 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
+| Upstream | libplctag 2.7.3 (C) | gologix 0.44.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
 | Server (target) | yes (ab_server) | yes | no | no | no | no | no | no | yes |
 | Client (originator) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures` |
@@ -252,9 +252,9 @@ stacks' sources ([research notes](#where-these-come-from)).
   configuration), tags, and assemblies as attributes `@4/<instance>/3`.
   Refuses with exit 4 a fixture with `echoOutputToInput` (cpppo's assemblies
   are plain attributes; nothing copies one to another) and one whose vendor
-  id, device type or product code is above 32767: cpppo 5.2.5 packs these
-  UINTs of its ListIdentity reply as signed 16-bit integers and drops the
-  reply. That rules out the `adapter` fixture (vendor 65535).
+  id, device type or product code is above 32767: cpppo (5.2.5 to 5.8.0)
+  declares these Identity attributes as INT ([device.py](https://github.com/pjkundert/cpppo/blob/bce7a505fd5be7ee0af0b20b3c71e43b50047b89/server/enip/device.py#L1458-L1465)), so its
+  ListIdentity reply packs them as signed 16-bit integers and is dropped. That rules out the `adapter` fixture (vendor 65535).
 - Tags start at zero in cpppo: the adapter writes the fixture's values
   before it signals readiness.
 - An unknown tag, class or service is answered with an encapsulation status
@@ -315,13 +315,19 @@ stacks' sources ([research notes](#where-these-come-from)).
 - ab_server has no ListIdentity, ListServices or ListInterfaces (an unknown
   encapsulation command answers status 0x7D2) and no UDP; no Identity or
   Assembly object (Get/Set attribute answer 0x08), no tag list (0x55
-  answers 0x08), no Read-Modify-Write. A RegisterSession with a non-zero
-  sender context is refused: pycomm3 cannot connect.
-- Client, unconnected generic requests (`@raw`): libplctag 2.7.2 copies the
-  empty encoded name instead of the connection path, so the route `01 00` is
-  missing and targets answer 0x13 (OpENer 0x08; cpppo tolerates it). Hence
-  `unconnectedSend` false; use `--connected`, which runs libplctag's
-  Micro800 mode: Forward_Open (0x54), path `20 02 24 01`.
+  answers 0x08), no Read-Modify-Write. ab_server 2.7.2 refused a
+  RegisterSession with a non-zero sender context (etherip, cB-Sigma's enip);
+  2.7.3 accepts it.
+- Client, unconnected generic requests (`@raw`): libplctag wraps them in
+  Unconnected_Send (0x52 to `@6/1`) with the route `01 <slot>`; a target
+  without Unconnected_Send answers 0x08 (OpENer). (2.7.2 sent no route
+  bytes, and targets answered 0x13.) libplctag 2.7.3 packs even a single
+  request in a Multiple Service Packet, and when the target refuses the
+  packet it retries until the timeout instead of returning the reply: the
+  adapter sets `allow_packing=0` on the raw tag, so the request is the one
+  the operation names. `--connected` runs libplctag's Micro800 mode:
+  Forward_Open (0x54), path `20 02 24 01`. `unconnectedSend` is false:
+  `identity` reads `@identity` directly.
 - Logix operations always open Large_Forward_Open (0x5B) with path
   `01 00 20 02 24 01`, and Forward_Open only when that is not supported:
   OpENer refuses with 0x0315 (libplctag retries until the timeout); cpppo
@@ -463,8 +469,8 @@ stacks' sources ([research notes](#where-these-come-from)).
 - cpppo answers an unknown tag or class with encapsulation status 0x08 and
   accepts INT written to a DINT; OpENer refuses Unconnected_Send with 0x08.
 - Every request carries a transaction number in its sender context,
-  RegisterSession included; libplctag's ab_server refuses a RegisterSession
-  with a non-zero context (encapsulation status 0x0001).
+  RegisterSession included; libplctag's ab_server refused a RegisterSession
+  with a non-zero context up to 2.7.2 (encapsulation status 0x0001).
 
 ### eiprs
 

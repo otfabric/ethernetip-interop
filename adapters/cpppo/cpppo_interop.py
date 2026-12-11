@@ -91,7 +91,7 @@ def fixture_problem(fx):
             return "identity.%s is missing" % k
     for k in ("vendorId", "deviceType", "productCode"):
         if fx["identity"][k] > 32767:
-            # cpppo 5.2.5 packs these UINTs of the ListIdentity reply as signed
+            # cpppo (5.2.5 to 5.8.0) packs these UINTs of the ListIdentity reply as signed
             # 16-bit integers and fails to answer with a larger value.
             return "identity.%s %d: cpppo answers ListIdentity only for values up to 32767" % (k, fx["identity"][k])
     if fx.get("echoOutputToInput"):
