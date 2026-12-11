@@ -17,6 +17,11 @@ PLATFORMS ?= linux/amd64,linux/arm64
 # because anonymous pulls from Docker Hub are rate limited per runner address.
 BASE_REGISTRY ?= docker.io/library
 
+# Maven repository the etherip build fetches its plugins from, in place of
+# Maven Central (repo.maven.apache.org), which answers 429 to shared runners.
+# Empty: Maven Central. The workflows set Google's mirror of it.
+MAVEN_MIRROR ?=
+
 # Registry of the images the build tooling itself runs: BuildKit, the QEMU
 # handlers, shellcheck, Python. The workflows set TOOLS_REGISTRY=mirror.gcr.io.
 TOOLS_REGISTRY ?= docker.io
@@ -122,7 +127,7 @@ images: $(addprefix image-,$(ADAPTERS)) ## Build every adapter image for the hos
 image-%: FORCE ## Build one adapter image, e.g. image-opener
 	@echo "Building $* image ($(VERSION))..."
 	@$(RETRY) docker build \
-		--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=$(VERSION) \
+		--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg MAVEN_MIRROR=$(MAVEN_MIRROR) --build-arg ADAPTER_VERSION=$(VERSION) \
 		--tag $(call image,$*):$(VERSION) \
 		--file adapters/$*/Dockerfile \
 		.
@@ -168,7 +173,7 @@ candidate-%: FORCE ## Build one adapter on CANDIDATE_VERSION and CANDIDATE_SHA a
 	@echo "$(CANDIDATE_SHA)" | grep -qE '^[0-9a-f]{40}$$' || { echo "Error: CANDIDATE_SHA=<the upstream commit, 40 hex digits> is required (scripts/latest-upstream.py $* prints it as latest_sha)"; exit 1; }
 	@echo "Building $* candidate on $(CANDIDATE_VERSION) ($(CANDIDATE_SHA))..."
 	@$(RETRY) docker build \
-		--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=candidate \
+		--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg MAVEN_MIRROR=$(MAVEN_MIRROR) --build-arg ADAPTER_VERSION=candidate \
 		--build-arg UPSTREAM_VERSION=$(CANDIDATE_VERSION) --build-arg UPSTREAM_SHA=$(CANDIDATE_SHA) \
 		--tag $(call image,$*):candidate \
 		--file adapters/$*/Dockerfile .
@@ -217,7 +222,7 @@ buildx: ## Build every image for $(PLATFORMS) under emulation, without pushing (
 	@for a in $(ADAPTERS); do \
 		echo "Building $$a for $(PLATFORMS)..."; \
 		$(RETRY) docker buildx build $(builder_flag) --platform $(PLATFORMS) \
-			--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=$(VERSION) \
+			--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg MAVEN_MIRROR=$(MAVEN_MIRROR) --build-arg ADAPTER_VERSION=$(VERSION) \
 			--file adapters/$$a/Dockerfile . || exit 1; \
 	done
 
@@ -227,7 +232,7 @@ publish: ## Build and push the multi-arch images under emulation, from one machi
 	@for a in $(PUBLISHED_ADAPTERS); do \
 		echo "Publishing $$a $(VERSION) for $(PLATFORMS)..."; \
 		$(RETRY) docker buildx build $(builder_flag) --platform $(PLATFORMS) --push \
-			--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg ADAPTER_VERSION=$(VERSION) \
+			--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg MAVEN_MIRROR=$(MAVEN_MIRROR) --build-arg ADAPTER_VERSION=$(VERSION) \
 			--tag $(call image,$$a):$(VERSION) \
 			--file adapters/$$a/Dockerfile . || exit 1; \
 	done

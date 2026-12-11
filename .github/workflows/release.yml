@@ -34,6 +34,9 @@ env:
   # (pinned by digest) and build tooling come from Google's mirror of it, and
   # every registry operation is retried on transient failures (scripts/retry.sh).
   BASE_REGISTRY: mirror.gcr.io/library
+  # Maven Central answers 429 (Too Many Requests) to shared runners: the etherip
+  # build fetches its plugins from Google's mirror of it (Makefile MAVEN_MIRROR).
+  MAVEN_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
   TOOLS_REGISTRY: mirror.gcr.io
 
 jobs:
