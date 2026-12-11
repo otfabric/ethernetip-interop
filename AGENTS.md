@@ -18,6 +18,7 @@ This repository follows **otfabric/engineering policy 1.11**, profile **interope
 | Fixtures | fixtures/, docs/FIXTURES.md |
 | Expected deviations of the stacks | tests/known-bugs.tsv and tests/known-differences.tsv |
 | Results | docs/COMPATIBILITY.md |
+| How it is tested; what a failure on main means | TESTING.md |
 | What this repository must and must not do | REQUIREMENTS.md |
 | What is done and what is next | PLAN.md |
 

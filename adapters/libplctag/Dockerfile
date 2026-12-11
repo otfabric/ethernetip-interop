@@ -12,11 +12,11 @@
 # links, and ab_server (src/tools/ab_server).
 
 ARG BASE_REGISTRY=docker.io/library
-ARG DEBIAN_DIGEST=sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+ARG DEBIAN_DIGEST=sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS build
-ARG UPSTREAM_SHA=7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed
-ARG UPSTREAM_SHA256=ed1f7869fa266df1bc266b9d135cd09d53dc392e557edb9986b2e172c84eb752
+ARG UPSTREAM_SHA=1db46c3f3763d9711104dc09f005d0687f0ad2ab
+ARG UPSTREAM_SHA256=80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential cmake ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
@@ -48,8 +48,8 @@ RUN gcc -std=gnu11 -O2 -Wall -Wextra -Werror -I/src/build/bin_dist -o /usr/local
         /src/adapter/main.c /src/adapter/json.c /src/build/bin_dist/libplctag_static.a -lpthread -lm
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST}
-ARG UPSTREAM_SHA=7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed
-ARG UPSTREAM_VERSION=2.7.2
+ARG UPSTREAM_SHA=1db46c3f3763d9711104dc09f005d0687f0ad2ab
+ARG UPSTREAM_VERSION=2.7.3
 ARG ADAPTER_VERSION=dev
 ENV ETHERNETIP_INTEROP_ADAPTER_VERSION=${ADAPTER_VERSION} ETHERNETIP_INTEROP_UPSTREAM_REVISION=${UPSTREAM_SHA} \
     ETHERNETIP_INTEROP_UPSTREAM_VERSION=${UPSTREAM_VERSION}

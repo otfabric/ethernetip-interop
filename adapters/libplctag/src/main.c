@@ -428,9 +428,11 @@ static int op_generic(result *r, const target *t, const flags *fl) {
 	 * wraps the request in Unconnected_Send (0x52 to @6/1) and sends it with
 	 * SendRRData. Connected: libplctag's Micro800 mode, which has no route:
 	 * Forward_Open (0x54) with the connection path 20 02 24 01 to the
-	 * target itself, then SendUnitData.
+	 * target itself, then SendUnitData. allow_packing=0: libplctag 2.7.3
+	 * would wrap even this one request in a Multiple Service Packet, and
+	 * retries until the timeout when the target refuses the packet.
 	 */
-	char *a = connected ? attrs(t, "plc=micro800", "name=@raw") : logix_attrs(t, "name=@raw&use_connected_msg=0");
+	char *a = connected ? attrs(t, "plc=micro800", "name=@raw") : logix_attrs(t, "name=@raw&use_connected_msg=0&allow_packing=0");
 	int32_t tag = create(a, t->timeout);
 	free(a);
 	if (tag < 0) return fail_rc(r, tag, "plc_tag_create @raw");
