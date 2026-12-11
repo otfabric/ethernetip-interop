@@ -5,7 +5,7 @@
 # images of the Makefile are the source of truth for a build:
 # scripts/check-versions.sh fails when this file disagrees with them.
 
-interop_version: "0.9.3"
+interop_version: "0.9.4"
 contract_version: "1.0"        # docs/CONTAINER_CONTRACT.md; documents carry schemaVersion "1.0", the compatible line
 fixture_schema: "1.0"          # fixtures/schema/ethernetip-fixture.schema.json
 
@@ -54,9 +54,9 @@ implementations:
     upstream: "cpppo"
     repository: "https://github.com/pjkundert/cpppo"
     package: "cpppo"
-    version: "5.2.5"             # PyPI wheel
-    revision: "f7c224bbb2389bd26d0088eeb1a93db3a5c4858f"   # tag commit
-    wheel_sha256: "0257ba393f1e2bdd06ea712cead740e496c802b3e5275c1995ee2df31f29ed1c"
+    version: "5.8.0"             # PyPI wheel
+    revision: "bce7a505fd5be7ee0af0b20b3c71e43b50047b89"   # tag commit
+    wheel_sha256: "59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640"
     license: "GPL-3.0"
     language: "Python"
     independent_engine: true
@@ -90,9 +90,9 @@ implementations:
     status: implemented
     upstream: "libplctag"
     repository: "https://github.com/libplctag/libplctag"
-    version: "2.7.2"             # release tag v2.7.2
-    revision: "7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed"   # tag commit
-    source_sha256: "ed1f7869fa266df1bc266b9d135cd09d53dc392e557edb9986b2e172c84eb752"   # GitHub archive of the commit
+    version: "2.7.3"             # release tag v2.7.3
+    revision: "1db46c3f3763d9711104dc09f005d0687f0ad2ab"   # tag commit
+    source_sha256: "80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1"   # GitHub archive of the commit
     license: "MPL-2.0 OR LGPL-2.0-or-later"
     language: "C"
     independent_engine: true
@@ -132,9 +132,9 @@ implementations:
     upstream: "pylogix"
     repository: "https://github.com/dmroeder/pylogix"
     package: "pylogix"
-    version: "1.1.7"            # PyPI wheel
-    revision: "0b67bdec05e74d49ea319f889c2ee4726f6eef03"
-    wheel_sha256: "bc35585b2a94614a880e0109704b996163f95118b3e5dbe05f0b926eced5c1cf"
+    version: "1.1.8"            # PyPI wheel
+    revision: "7c0eb33d297a231eee947f7a4b8fc3096469ce49"
+    wheel_sha256: "6ad22342bde7fc6672fd7ad25e4a3fd5b6f04f803c474f7a8834a8bdd558a4ba"
     license: "Apache-2.0"
     language: "Python"
     independent_engine: true
@@ -289,18 +289,18 @@ own_implementations:
     build: "own/go-ethernetip"
 
 base_images:
-  # Digests recorded 2026-11-12; the Dockerfiles pin these by digest.
+  # Digests recorded 2026-12-11 (every tag that moved since 2026-11-12, #39); the Dockerfiles pin these by digest.
   # used by: opener, eipscanner, libplctag, gologix, lokieip, eiprs, cbsigma, otfabric (own/go-ethernetip)
-  debian_trixie_slim: "docker.io/library/debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2"
-  python_3_14_10_slim_trixie: "docker.io/library/python:3.14.10-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f"
+  debian_trixie_slim: "docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+  python_3_14_10_slim_trixie: "docker.io/library/python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
   maven_3_9_16_temurin_21_noble: "docker.io/library/maven:3.9.16-eclipse-temurin-21-noble@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320"
-  temurin_21_0_13_jre_noble: "docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:0d57a8e90c2bb844c5a8e1b2b71e11eff06dad7edcfd803cd21ed4ae203b2515"
-  # used by: gologix, lokieip, cbsigma, otfabric (own/go-ethernetip); digest recorded 2026-12-11 (Go 1.27.5: GO-2026-7038)
-  golang_1_27_5_trixie: "docker.io/library/golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001"
-  rust_1_100_0_slim_trixie: "docker.io/library/rust:1.100.0-slim-trixie@sha256:e9d95b74296f7126a83ae3d041aeaba1ff4c478f13abc5cc034fcf7c131c3d4a"
-  node_24_22_3_trixie_slim: "docker.io/library/node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0"
-  dotnet_sdk_10_0: "mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb"
-  dotnet_runtime_10_0: "mcr.microsoft.com/dotnet/runtime:10.0@sha256:80a51954ac70925e5783cb1ed35129a4243dcb1cddef20066b67346e17db284d"
+  temurin_21_0_13_jre_noble: "docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060"
+  # used by: gologix, lokieip, cbsigma, otfabric (own/go-ethernetip); digest recorded 2026-12-11 (Go 1.27.5: GO-2026-7038; tag moved again the same day)
+  golang_1_27_5_trixie: "docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c"
+  rust_1_100_0_slim_trixie: "docker.io/library/rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67"
+  node_24_22_3_trixie_slim: "docker.io/library/node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4"
+  dotnet_sdk_10_0: "mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd"
+  dotnet_runtime_10_0: "mcr.microsoft.com/dotnet/runtime:10.0@sha256:521b9fe16b7ddb58d74c6b8c2a9a5cce1c1b75cfa9a76a51086a88362a10f4d8"
 
 # The tooling of the Makefile, scripts/lib.sh and the workflows, pinned by
 # version and digest (multi-arch indexes; the Makefile pulls the images
@@ -309,7 +309,7 @@ base_images:
 # Python packages are in scripts/requirements.txt, with their hashes.
 tooling:
   shellcheck: "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
-  python: "library/python:3.12.16-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+  python: "library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
   binfmt: "tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0"
   buildkit: "moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe"
   govulncheck: "golang.org/x/vuln/cmd/govulncheck@v1.9.0"   # run with the golang image of the Go adapters (base_images)

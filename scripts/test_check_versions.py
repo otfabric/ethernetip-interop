@@ -5,6 +5,7 @@ build file disagrees with versions.yaml, the check exits 1 and says where."""
 
 import glob
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -37,6 +38,15 @@ class CheckVersions(unittest.TestCase):
         with open(path, "w", newline="") as f:
             f.write(text.replace(old, new))
 
+    def edit_digest(self, path, prefix):
+        """Replaces the digest that follows prefix (whatever it is) by zeros."""
+        full = os.path.join(self.root, path)
+        with open(full, newline="") as f:
+            text = f.read()
+        found = re.findall(re.escape(prefix) + r"sha256:[0-9a-f]{64}", text)
+        self.assertEqual(len(found), 1, "%s: %r" % (full, prefix))
+        self.edit(path, found[0], prefix + "sha256:" + "0" * 64)
+
     def check(self):
         p = subprocess.run(["bash", "scripts/check-versions.sh"], cwd=self.root, capture_output=True, text=True)
         return p.returncode, [line for line in p.stdout.splitlines() if line.startswith("FAIL")]
@@ -65,7 +75,7 @@ class CheckVersions(unittest.TestCase):
     def test_a_base_image_digest_of_own_that_versions_yaml_does_not_record_fails(self):
         (dockerfile,) = glob.glob(os.path.join(self.root, "own", "*", "Dockerfile"))
         rel = os.path.relpath(dockerfile, self.root)
-        self.edit(rel, "GOLANG_DIGEST=sha256:523e", "GOLANG_DIGEST=sha256:0000")
+        self.edit_digest(rel, "GOLANG_DIGEST=")
         self.assertFails(rel.replace(os.sep, "/") + " base image digest")
 
     def test_a_tool_image_without_a_digest_fails(self):
@@ -74,7 +84,7 @@ class CheckVersions(unittest.TestCase):
         self.assertFails("Makefile SHELLCHECK_IMAGE")
 
     def test_a_tool_image_that_versions_yaml_does_not_record_fails(self):
-        self.edit("scripts/lib.sh", "python:3.12.16-slim@sha256:5e2b", "python:3.12.16-slim@sha256:0000")
+        self.edit_digest("scripts/lib.sh", "python:3.12.16-slim@")
         self.assertFails("scripts/lib.sh PYTHON_IMAGE")
 
     def test_a_govulncheck_version_that_versions_yaml_does_not_record_fails(self):

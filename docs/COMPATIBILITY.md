@@ -12,11 +12,11 @@ any library that consumes the images.
 |---------|----------|--------|-----|--------|
 | `opener` | [OpENer](https://github.com/EIPStackGroup/OpENer) | master, v2.3-592 | commit `fb90c9918081c184b1876ce0c893168cf8b5653c`, GitHub archive SHA-256 `b8678978fa0bb436b47ae6e703a3e12b2c4cbd8fc612f8b54ef79171febd699f` | independent, C |
 | `eipscanner` | [EIPScanner](https://github.com/nimbuscontrols/EIPScanner) | master, 1.3.0-33 | commit `12c89a57ec2e7449efb1348be52af10be9ef9701`, GitHub archive SHA-256 `3efbb95bff91501328b5899dd635cfee61ec11f59f3ad7609812fb65211ddc63` | independent, C++ |
-| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) | 5.2.5 | PyPI wheel SHA-256 `0257ba393f1e2bdd06ea712cead740e496c802b3e5275c1995ee2df31f29ed1c` (tag commit `f7c224bbb2389bd26d0088eeb1a93db3a5c4858f`); greenery 2.1, sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1` | independent, Python |
+| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) | 5.8.0 | PyPI wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640` (tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`); greenery 2.1, sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1` | independent, Python |
 | `pycomm3` | [pycomm3](https://github.com/ottowayi/pycomm3) | 1.2.16 | PyPI wheel SHA-256 `88e95c70472154ee32233f76af126526db208830e1e803eb9f621c8bd1d8fcd0` (commit `36aeb19b5cb47495df9fd1caa38ce9d2f6d12ea3`) | independent, Python |
-| `libplctag` | [libplctag](https://github.com/libplctag/libplctag) | v2.7.2 | commit `7712ed7f1ee05ba0ebfca641b3f5c43da52a66ed`, GitHub archive SHA-256 `ed1f7869fa266df1bc266b9d135cd09d53dc392e557edb9986b2e172c84eb752` | independent, C |
+| `libplctag` | [libplctag](https://github.com/libplctag/libplctag) | v2.7.3 | commit `1db46c3f3763d9711104dc09f005d0687f0ad2ab`, GitHub archive SHA-256 `80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1` | independent, C |
 | `gologix` | [gologix](https://github.com/danomagnum/gologix) | v0.44.0-beta | commit `647a0b87b756d42e37ac0f65c5762dc89036152c`, Go module sum `h1:QrkDcR4ZFmtZ2lhWpdiE+8025nTwO4BulJkPZV+wsp8=` | independent, Go |
-| `pylogix` | [pylogix](https://github.com/dmroeder/pylogix) | 1.1.7 | PyPI wheel SHA-256 `bc35585b2a94614a880e0109704b996163f95118b3e5dbe05f0b926eced5c1cf` (commit `0b67bdec05e74d49ea319f889c2ee4726f6eef03`) | independent, Python |
+| `pylogix` | [pylogix](https://github.com/dmroeder/pylogix) | 1.1.8 | PyPI wheel SHA-256 `6ad22342bde7fc6672fd7ad25e4a3fd5b6f04f803c474f7a8834a8bdd558a4ba` (commit `7c0eb33d297a231eee947f7a4b8fc3096469ce49`) | independent, Python |
 | `etherip` | [etherip](https://github.com/ornl-epics/etherip) | main, V1.0-67 | commit `ce0688ae51be5652ec200fbe389667b36a638323`, GitHub archive SHA-256 `35ad2cbb710be5bef6cae0b2441a9397534249ddb33e9ac4e1e377b2e6546c7e` | independent, Java |
 | `eiprs` | [eip-rs (rseip)](https://github.com/Joylei/eip-rs) | main, 0.3.1-2 | commit `16e2236afb65acc9c82ebdcfbdcbba72e93b3887`, GitHub archive SHA-256 `92cccb84822056e23ab93a2d200f11ebf7a3c6813648eaf081d653d2961da77b`; crates in `Cargo.lock` | independent, Rust |
 | `nodeeip` | [node-ethernet-ip](https://github.com/cmseaton42/node-ethernet-ip) | 2.0.0 | npm integrity `sha512-jGxbu8ifv2qgPzaNKbyFmLaOaefrsg3aVsBWEj3BTWyGSfaVRx/MnkNJuiR/+41GzWgt/LZpYnFGJnAnjO7DCA==` (commit `4743b077abd3cc8826d511acde8f890372826e16`) | independent, TypeScript |
@@ -26,9 +26,9 @@ any library that consumes the images.
 
 OpENer, EIPScanner, etherip, eip-rs, EEIP.NET and go-ethernet-ip (loki-os) are pinned to a commit of
 their default branch (no recent release, or none at all). Base images, by
-digest: Debian 13 (trixie) slim, Python 3.14.10 slim-trixie, golang 1.27.5
-(recorded 2026-12-11), Rust 1.100.0, Node.js 24.22.3, Maven 3.9.16 with
-Temurin 21, the Temurin 21.0.13 JRE and .NET 10 (recorded 2026-11-12).
+digest: Debian 13 (trixie) slim, Python 3.14.10 slim-trixie, golang 1.27.5,
+Rust 1.100.0, Node.js 24.22.3, the Temurin 21.0.13 JRE and .NET 10
+(recorded 2026-12-11), Maven 3.9.16 with Temurin 21 (recorded 2026-11-12).
 
 The pins live in the Dockerfiles, the Python adapters' `requirements.txt` and
 (OpENer) `adapters/opener/capabilities.json`, and are mirrored in
@@ -291,7 +291,7 @@ and types.
   served its built-in 1756-L61 identity (serial 7079450, state 255, address
   0.0.0.0). The adapter now loads its generated configuration: the fixture's
   identity, state 3 and the container's address.
-- **cpppo 5.2.5 packs the UINTs of its ListIdentity reply as signed 16-bit
+- **cpppo (5.2.5 to 5.8.0) packs the UINTs of its ListIdentity reply as signed 16-bit
   integers** (`'h'`): with vendor id 65535 it raises and answers nothing.
   The adapter refuses fixtures with a vendor id, device type or product code
   above 32767 (exit 4); hence it cannot serve the `adapter` fixture.
