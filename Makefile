@@ -97,7 +97,7 @@ lint: ## Shellcheck the scripts and the OpENer entrypoint (the installed shellch
 # The image of OT Fabric's own stack has the same targets in its own Makefile
 # under own/ (REQUIREMENTS.md R1).
 
-GO_IMAGE ?= $(BASE_REGISTRY)/golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9
+GO_IMAGE ?= $(BASE_REGISTRY)/golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001
 GOVULNCHECK_VERSION ?= v1.9.0
 GO_MODULES := adapters/gologix adapters/lokieip adapters/cbsigma
 go_run = $(RETRY) docker run --rm -v "$(CURDIR):/src" -v ethernetip-interop-gomod:/go/pkg/mod -w /src/$(1) \

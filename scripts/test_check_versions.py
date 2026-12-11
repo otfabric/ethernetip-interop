@@ -65,7 +65,7 @@ class CheckVersions(unittest.TestCase):
     def test_a_base_image_digest_of_own_that_versions_yaml_does_not_record_fails(self):
         (dockerfile,) = glob.glob(os.path.join(self.root, "own", "*", "Dockerfile"))
         rel = os.path.relpath(dockerfile, self.root)
-        self.edit(rel, "GOLANG_DIGEST=sha256:b54b", "GOLANG_DIGEST=sha256:0000")
+        self.edit(rel, "GOLANG_DIGEST=sha256:523e", "GOLANG_DIGEST=sha256:0000")
         self.assertFails(rel.replace(os.sep, "/") + " base image digest")
 
     def test_a_tool_image_without_a_digest_fails(self):

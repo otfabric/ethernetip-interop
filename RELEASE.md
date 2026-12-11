@@ -27,6 +27,20 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.9.3
+
+**Date:** 2026-12-11
+**Previous release:** v0.9.2
+
+### Changed
+
+- Base image golang 1.27.4 → 1.27.5 (`golang:1.27.5-trixie`, by digest, recorded 2026-12-11) for the gologix, lokieip and cbsigma adapters and for `make test-go` and `make vulncheck`. Go 1.27.5 fixes GO-2026-7038 (excessive memory use from unused JSON errors when decoding, `encoding/json`), which govulncheck reports as reachable in the gologix adapter through its fixture loading and output. The adapters' sources, upstream pins and `go.mod` are unchanged.
+- The image of OT Fabric's own stack (`own/go-ethernetip`, not part of these releases) builds on go-ethernetip v0.18.1 (was v0.17.0) and with the same golang image.
+
+The reference images keep their pins; they are rebuilt and published as `v0.9.3`.
+
+---
+
 ## v0.9.2
 
 **Date:** 2026-12-04
