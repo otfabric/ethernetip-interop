@@ -17,6 +17,9 @@ ARG JRE_DIGEST=sha256:0d57a8e90c2bb844c5a8e1b2b71e11eff06dad7edcfd803cd21ed4ae20
 FROM ${BASE_REGISTRY}/maven:3.9.16-eclipse-temurin-21-noble@${MAVEN_DIGEST} AS build
 ARG UPSTREAM_SHA=ce0688ae51be5652ec200fbe389667b36a638323
 ARG UPSTREAM_SHA256=35ad2cbb710be5bef6cae0b2441a9397534249ddb33e9ac4e1e377b2e6546c7e
+# A mirror of Maven Central to fetch the plugins from (Makefile MAVEN_MIRROR);
+# empty for Maven Central itself. Checksums are verified either way (-C).
+ARG MAVEN_MIRROR=
 WORKDIR /src/etherip
 # The pins of this file, to tell the release build from a candidate build.
 COPY adapters/etherip/Dockerfile /tmp/pins
@@ -38,7 +41,13 @@ RUN set -eu; \
     rm etherip.tar.gz
 # The tests need a PLC: skipped (and not compiled, so JUnit is not fetched).
 # The plugins are Maven 3.9.16's default bindings plus the versions the pom pins.
-RUN mvn -B -q -Dmaven.test.skip=true package \
+RUN set -eu; \
+    if [ -n "${MAVEN_MIRROR}" ]; then \
+        mkdir -p /root/.m2; \
+        printf '<settings><mirrors><mirror><id>central-mirror</id><mirrorOf>central</mirrorOf><url>%s</url></mirror></mirrors></settings>\n' \
+            "${MAVEN_MIRROR}" > /root/.m2/settings.xml; \
+    fi; \
+    mvn -B -q -C -Dmaven.test.skip=true package \
     && if [ -e /tmp/candidate ]; then cp target/etherip-*.jar /src/etherip.jar; \
        else cp target/etherip-1.0.0.jar /src/etherip.jar; fi
 COPY adapters/etherip/src /src/adapter/src
