@@ -86,6 +86,8 @@ sources.
 
 ## When CI runs
 
+What each tier tests, and what to do when a run on `main` fails, is in [TESTING.md](TESTING.md).
+
 | Event | Workflow | What runs |
 |---|---|---|
 | Pull request | `pr.yml` | `policy.yml` (otfabric-policy) always; `ci.yml` unless every changed file is documentation; then `OT Fabric Required Checks` |
