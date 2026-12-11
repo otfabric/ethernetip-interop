@@ -162,7 +162,7 @@ client / server cell):
 | `readModifyWrite` | yes / no | no / no | yes | no | yes | yes | | no | no / no |
 | `templates` | no / no | no / no | no | no | yes | yes | | no | no / yes |
 | `configData` | no / no | no / no | | no | no | no | no | no | no / no |
-| `tagList` | yes / no | yes / no | yes | no | yes | yes | no | yes | yes / yes |
+| `tagList` | yes / yes | yes / no | yes | no | yes | yes | no | yes | yes / yes |
 | `tcpipObject`, `ethernetLinkObject` | – / no | – / no | | | | | |  | – / no |
 | `errorsCloseSession` | – / no | – / yes | | | | | |  | – / no |
 
@@ -179,10 +179,13 @@ gologix), OpENer's `multicast` and `listenOnly` (EEIP.NET opens both), and
 `tagList` and `templates` (cbsigma serves both: pycomm3, libplctag, gologix,
 node-ethernet-ip and cbsigma read its tag list and its templates, the
 `tag-list` and `tag-list-structures` cases; pycomm3's Logix features run
-against it, since its `LogixDriver` needs the tag list first).
+against it, since its `LogixDriver` needs the tag list first). libplctag's
+ab_server serves the tag list since 2.7.3: the `tag-list` case, and
+pycomm3's Logix cases, run against it too.
 
 Not exercised by the self-test, for want of a peer among the references:
-`readModifyWrite` (pycomm3, libplctag, pylogix, rseip, node-ethernet-ip) and
+`readModifyWrite` (pycomm3, libplctag, pylogix, rseip, node-ethernet-ip;
+ab_server 2.7.3 serves it, but there is no case yet) and
 the client side of `templates` (structure and STRING writes: pycomm3, rseip,
 node-ethernet-ip): no reference server serves Read-Modify-Write, and no case
 writes structures. No reference client declares OpENer's and cpppo's
@@ -312,10 +315,18 @@ stacks' sources ([research notes](#where-these-come-from)).
 - Tags start at zero in ab_server: the adapter writes the fixture's values
   through libplctag before it signals readiness, and stops ab_server with
   SIGINT.
-- ab_server has no ListIdentity, ListServices or ListInterfaces (an unknown
-  encapsulation command answers status 0x7D2) and no UDP; no Identity or
-  Assembly object (Get/Set attribute answer 0x08), no tag list (0x55
-  answers 0x08), no Read-Modify-Write. ab_server 2.7.2 refused a
+- ab_server 2.7.3 answers ListIdentity (TCP and UDP) and Get_Attributes_All
+  of the Identity object, but with an identity fixed per PLC type
+  ([cip.c](https://github.com/libplctag/libplctag/blob/1db46c3f3763d9711104dc09f005d0687f0ad2ab/src/tools/ab_server/cip.c#L419-L434): ControlLogix is "1756-L81E/B", vendor 1, product code 164,
+  serial 0x00C01756; over TCP the socket address is 0.0.0.0). It cannot serve
+  the fixture's identity, so `listIdentityTcp`, `listIdentityUdp` and
+  `getAttributesAll` stay false. No ListServices or ListInterfaces (an
+  unknown encapsulation command answers status 0x0001), no Assembly object,
+  no Get/Set_Attribute_Single (0x08), no Program Name object (class 0x64,
+  which pycomm3's `LogixDriver` reads when it opens: its Logix cases are
+  known differences). The tag list (0x55, `tagList`) is served: libplctag,
+  pylogix and gologix read it. Read-Modify-Write is served
+  too (2.7.3), but no case exercises it, so it is not declared. ab_server 2.7.2 refused a
   RegisterSession with a non-zero sender context (etherip, cB-Sigma's enip);
   2.7.3 accepts it.
 - Client, unconnected generic requests (`@raw`): libplctag wraps them in
@@ -330,7 +341,9 @@ stacks' sources ([research notes](#where-these-come-from)).
   `identity` reads `@identity` directly.
 - Logix operations always open Large_Forward_Open (0x5B) with path
   `01 00 20 02 24 01`, and Forward_Open only when that is not supported:
-  OpENer refuses with 0x0315 (libplctag retries until the timeout); cpppo
+  OpENer refuses with 0x0315, which libplctag 2.7.3 takes as permanent and
+  fails the tag at once (`PLCTAG_ERR_BAD_PARAM`; 2.7.2 retried until the
+  timeout); cpppo
   replies on the O->T connection id, libplctag drops the reply: timeout.
 - Every tag is read once when it is created, to learn its type; reads always
   use Read Tag Fragmented (0x52) from offset 0; `read-tags` is packed in one

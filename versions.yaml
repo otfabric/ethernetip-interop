@@ -101,8 +101,8 @@ implementations:
     note: >-
       Logix tag and generic CIP originator (libplctag, linked statically, used
       under MPL-2.0) and libplctag's ab_server PLC simulator serving the logix
-      fixture's tags. ab_server has no ListIdentity, no Identity/Assembly
-      objects, no tag list and no Read-Modify-Write.
+      fixture's tags and their tag list. ab_server's identity is fixed per PLC
+      type, not the fixture's; it has no Assembly object.
 
   gologix:
     priority: P1
