@@ -26,9 +26,9 @@ any library that consumes the images.
 
 OpENer, EIPScanner, etherip, eip-rs, EEIP.NET and go-ethernet-ip (loki-os) are pinned to a commit of
 their default branch (no recent release, or none at all). Base images, by
-digest: Debian 13 (trixie) slim, Python 3.14.10 slim-trixie, golang 1.27.4,
-Rust 1.100.0, Node.js 24.22.3, Maven 3.9.16 with Temurin 21, the Temurin
-21.0.13 JRE and .NET 10 (recorded 2026-11-12).
+digest: Debian 13 (trixie) slim, Python 3.14.10 slim-trixie, golang 1.27.5
+(recorded 2026-12-11), Rust 1.100.0, Node.js 24.22.3, Maven 3.9.16 with
+Temurin 21, the Temurin 21.0.13 JRE and .NET 10 (recorded 2026-11-12).
 
 The pins live in the Dockerfiles, the Python adapters' `requirements.txt` and
 (OpENer) `adapters/opener/capabilities.json`, and are mirrored in

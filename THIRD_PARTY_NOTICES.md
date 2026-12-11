@@ -47,7 +47,7 @@ The cpppo adapter is a derivative work of the GPL-3.0 cpppo and carries
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
 | go-ethernetip | latest release when built | MIT | https://github.com/otfabric/go-ethernetip |
-| Go standard library | 1.27.4 | BSD-3-Clause | https://go.dev |
+| Go standard library | 1.27.5 | BSD-3-Clause | https://go.dev |
 | Adapter | this repository, `own/go-ethernetip/` | MIT | https://github.com/otfabric/ethernetip-interop |
 | Base system | Debian trixie-slim | various; see `/usr/share/doc/*/copyright` in the image | https://www.debian.org |
 
