@@ -286,6 +286,9 @@ stacks' sources ([research notes](#where-these-come-from)).
   the adapter at byte offsets while the target answers 0x06 (`--type` gives
   the element size), Set_Attribute_Single sent as a typed operation (an
   untyped one would be Write Tag).
+- `print-eds [NAME]` writes the EDS cpppo 5.8.0 generates for a fixture's
+  input-only connection (`opener-sample` by default, also `adapter`); see
+  [CONTAINER_CONTRACT.md](CONTAINER_CONTRACT.md#print-eds).
 - ListIdentity reports the address of the generated configuration (the
   container's address) and port 44818.
 - ListServices: its item carries a 15-octet service name where the

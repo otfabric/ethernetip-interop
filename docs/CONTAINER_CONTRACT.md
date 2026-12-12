@@ -36,6 +36,7 @@ explicit-messaging client).
 - [Networking](#networking)
 - [`print-capabilities`](#print-capabilities)
 - [`print-fixture`](#print-fixture)
+- [`print-eds`](#print-eds)
 - [`version`](#version)
 - [Exit codes](#exit-codes)
 - [Output rules](#output-rules)
@@ -284,6 +285,30 @@ usage error (exit 2).
 
 A consumer reads the expected values from the image it tests against, so it
 needs no checkout of this repository and cannot drift from the image.
+
+## `print-eds`
+
+cpppo only (contract 1.0, harness v0.10.0). `print-eds [NAME]` writes the
+Electronic Data Sheet that cpppo 5.8.0's generator (`cpppo.server.enip.eds`)
+gives for the fixture's input-only connection, and exits 0. The fixture is
+`opener-sample` by default. The EDS describes:
+
+- the fixture's identity;
+- one Class 1 input-only connection, with path configuration, heartbeat
+  (the `input-only` assembly) and `input` assembly;
+- the input assembly as a raw byte block.
+
+The creation date is fixed at 2026-01-01, so the output depends only on
+the fixture and the cpppo version.
+
+These are usage errors (exit 2):
+- a fixture without `config`, `input-only` and `input` assemblies (`logix`);
+- an unknown name, or a path.
+
+On every other image `print-eds` is an unknown command (exit 2).
+
+The EDS is cpppo's output, not a reference: it shows what one independent
+generator writes, for consumers to parse.
 
 ## `version`
 
