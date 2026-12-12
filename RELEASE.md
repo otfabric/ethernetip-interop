@@ -27,6 +27,17 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.10.2
+
+**Date:** 2026-12-12
+**Previous release:** v0.10.1
+
+The thirteen reference images are rebuilt from the same upstream pins as v0.10.1, with no adapter, contract or fixture change. The only change since v0.10.1 is to the own stack, which is not part of a release:
+
+- **The own stack is on go-ethernetip v0.20.2** (#70), whose only change is its interop suite's move to harness v0.10.1. The Own stack workflow (run 48969210239; its arm64 push hit a GHCR `unknown blob` error and was rerun) published `ethernetip-interop-otfabric:v0.20.2` and `:latest` after it passed against harness v0.10.1's references on amd64 and arm64: 595 passed, 0 failed, 55 known, the same as v0.20.1. COMPATIBILITY.md records that run.
+
+---
+
 ## v0.10.1
 
 **Date:** 2026-12-12
