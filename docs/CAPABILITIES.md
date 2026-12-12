@@ -325,7 +325,10 @@ stacks' sources ([research notes](#where-these-come-from)).
   no Get/Set_Attribute_Single (0x08), no Program Name object (class 0x64,
   which pycomm3's `LogixDriver` reads when it opens: its Logix cases are
   known differences). The tag list (0x55, `tagList`) is served: libplctag,
-  pylogix and gologix read it. Read-Modify-Write is served
+  pylogix and gologix read it. It returns attributes 1, 2, 7 and 8 only
+  (cB-Sigma's enip also asks for 10 and gets 0x14), and tags are found by
+  name only, not by Symbol instance (go-ethernet-ip's reads are refused):
+  both are known differences. Read-Modify-Write is served
   too (2.7.3), but no case exercises it, so it is not declared. ab_server 2.7.2 refused a
   RegisterSession with a non-zero sender context (etherip, cB-Sigma's enip);
   2.7.3 accepts it.

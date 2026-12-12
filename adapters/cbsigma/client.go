@@ -546,6 +546,10 @@ func identityDoc(id enip.Identity) map[string]any {
 func tagList(ctx context.Context, cl *enip.Client, res result) int {
 	infos, err := cl.ListTags(ctx, "")
 	if done, code := tagErr(res, err); done {
+		if res["ok"] == true {
+			// A refused tag list: ok with its status, and no tags.
+			res["tags"] = []map[string]any{}
+		}
 		return code
 	}
 	names := map[uint16]string{}
