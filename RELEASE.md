@@ -27,6 +27,15 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.10.1
+
+**Date:** unreleased
+**Previous release:** v0.10.0
+
+- **The own stack is on go-ethernetip v0.20.1** (#67), which removes unreachable negotiation code; no behaviour change. The Own stack workflow (run 48957323295) published `ethernetip-interop-otfabric:v0.20.1` and `:latest` after it passed against harness v0.10.0's references on amd64 and arm64: 595 passed, 0 failed, 55 known. COMPATIBILITY.md records that run.
+
+---
+
 ## v0.10.0
 
 **Date:** 2026-12-12
