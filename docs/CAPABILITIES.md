@@ -55,7 +55,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 | `class1` | `io`: Class 1 I/O as originator | Class 1 I/O as target |
 | `largeForwardOpen` | Sends Large_Forward_Open (`io --large`; pycomm3, libplctag, gologix, pylogix, node-ethernet-ip: first, for Class 3) | Accepts it |
 | `multicast` | `io --multicast` | T->O multicast |
-| `inputOnly`, `listenOnly` | Opens input-only (heartbeat O->T) / listen-only connections | Has such connection points |
+| `inputOnly`, `listenOnly` | Opens input-only (heartbeat O->T) / listen-only connections; `inputOnly` without `class1`: input-only connections only (cpppo), which is all the `io-input-only` case needs | Has such connection points |
 | `logixTags` | Logix Read Tag / Write Tag (`read-tag`, `read-tags`, `write-tag`) | Serves them on the fixture's tags |
 | `readTagFragmented`, `writeTagFragmented` | Uses the fragmented services for arrays (Write Tag Fragmented (0x53) for a write that does not fit one request) | Serves them |
 | `readModifyWrite` | Writes bits of integers and of BOOL arrays with Read-Modify-Write (0x4E) (`write-tag --type BOOL`) | Serves Read-Modify-Write (0x4E) |
@@ -88,10 +88,10 @@ Client operations:
 | `list-identity` | UDP only | TCP, UDP | TCP, UDP (`discover()`) |
 | `discover` | | | yes |
 | `list-services` | | yes | |
-| `get-attribute`, `set-attribute`, `get-attributes-all` | yes | yes | yes (also `--connected`) |
+| `get-attribute`, `set-attribute`, `get-attributes-all` | yes | yes (also `--connected`) | yes (also `--connected`) |
 | `multiple-get` | yes | yes | |
 | `identity` | Get_Attributes_All `@1/1` | | `get_module_info(0)` (Unconnected_Send) |
-| `io` | yes | | |
+| `io` | yes | input only | |
 | `read-tag`, `read-tags`, `write-tag` | | yes | yes |
 | `tag-list` | | | yes |
 
@@ -122,11 +122,11 @@ client / server cell):
 | `getAttributeList` | yes | | – / yes | |
 | `multipleService` | **no** (0x08) | yes | yes / yes | no |
 | `unconnectedSend` | **no** (0x08) | no | yes / yes | yes |
-| `class3` | yes | no | no / yes | yes |
+| `class3` | yes | no | yes / yes | yes |
 | `class1` | yes | yes | no / no | no |
 | `largeForwardOpen` | yes | yes | no / yes | yes |
 | `multicast` | yes | no | no / no | no |
-| `inputOnly` | yes | yes | no / no | no |
+| `inputOnly` | yes | yes | yes / no | no |
 | `listenOnly` | yes | no | no / no | no |
 | `logixTags` | no | no | yes / yes | yes |
 | `readTagFragmented` | no | no | yes / yes | yes |
@@ -264,8 +264,25 @@ stacks' sources ([research notes](#where-these-come-from)).
   (0x08) and the session is closed (`errorsCloseSession`), not with a CIP
   status. An unknown attribute of a known object gives CIP status 0x08.
   Set_Attribute_Single needs exactly the attribute's size.
-- No Class 1 I/O, no Read-Modify-Write, no tag list (0x55), no templates.
-- As a client: no Class 3 in the adapter, Read Tag Fragmented continued by
+- As a target: no Class 1 I/O (cpppo 5.8.0's input-only adapter needs a
+  fixture with an input-only point, and `logix` has none), no
+  Read-Modify-Write, no tag list (0x55), no templates.
+- As a client, Class 3 (`--connected` on `get-attribute`, `set-attribute`
+  and `get-attributes-all`) with cpppo's `proxy_connected` to the Message
+  Router (`@2/1`, after `--route`). cpppo starts each connection's sequence
+  count at 0 ([client.py](https://github.com/pjkundert/cpppo/blob/bce7a505fd5be7ee0af0b20b3c71e43b50047b89/server/enip/client.py#L2062-L2065)); OpENer takes the first request
+  for a repeat and does not answer it (a known difference).
+- As a client, Class 1 input-only (cpppo 5.8.0's `implicit` scanner with an
+  `InputOnly` profile): `io` with `--output-size 0` and `--output` naming the
+  heartbeat point, input 1 to 509 octets, RPI 10 ms to 10 s. Anything else
+  (`--output-size` above 0, `--output-data`, `--config-data`, `--large`,
+  `--multicast`) is a usage error (exit 2), so the client declares
+  `inputOnly` but not `class1`. `received` counts the changes of the T->O
+  sequence count the adapter sees (it samples every millisecond; cpppo keeps
+  only the latest packet), `sent` is cpppo's O->T heartbeat count, and
+  `forwardClose.status` is 0 when cpppo's Forward_Close returned (it does not
+  read the reply's status).
+- As a client, Read Tag Fragmented continued by
   the adapter at byte offsets while the target answers 0x06 (`--type` gives
   the element size), Set_Attribute_Single sent as a typed operation (an
   untyped one would be Write Tag).

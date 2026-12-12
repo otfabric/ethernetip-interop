@@ -24,7 +24,7 @@ class3	Class 3 connected explicit messaging	get-attribute	class3	class3 getAttri
 identity	identity operation	identity	-	identity
 io-exclusive-owner	Class 1 I/O, exclusive owner	io	class1	class1
 io-large	Class 1 I/O, Large_Forward_Open	io	class1 largeForwardOpen	class1 largeForwardOpen
-io-input-only	Class 1 I/O, input only	io	class1 inputOnly	class1 inputOnly
+io-input-only	Class 1 I/O, input only	io	inputOnly	class1 inputOnly
 io-refused	Forward_Open refusal (connection size)	io	class1	class1
 io-config-data	Class 1 I/O, configuration data	io get-attribute	class1 configData getAttributeSingle	class1 configData getAttributeSingle
 logix-read	Logix Read Tag (atomic types)	read-tags	logixTags	logix
