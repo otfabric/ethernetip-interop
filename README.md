@@ -44,8 +44,8 @@ with templates, and Class 1 I/O as scanner (no Forward_Close of I/O
 connections).
 
 The stacks do not all do the same: OpENer has no Multiple Service Packet and
-no Unconnected_Send, EIPScanner no Class 3 and no multicast, cpppo no Class 1
-and no tag list, pycomm3's Logix driver needs a tag list from its target, and
+no Unconnected_Send, EIPScanner no Class 3 and no multicast, cpppo only input-only Class 1
+as a client and no tag list, pycomm3's Logix driver needs a tag list from its target, and
 the Logix clients differ in bit writes, BOOL arrays, structures and
 fragmentation.
 Each image says what it supports (`print-capabilities`); see

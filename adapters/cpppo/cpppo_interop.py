@@ -21,13 +21,14 @@ import sys
 import tempfile
 import time
 
+from cpppo.server.enip import class1
 from cpppo.server.enip import client as enip_client
-from cpppo.server.enip.get_attribute import proxy, proxy_simple
+from cpppo.server.enip.get_attribute import proxy, proxy_connected, proxy_simple
 
 ADAPTER = "cpppo"
 OPERATIONS = [
     "list-identity", "list-services", "get-attribute", "set-attribute", "get-attributes-all",
-    "multiple-get", "read-tag", "write-tag", "read-tags",
+    "multiple-get", "read-tag", "write-tag", "read-tags", "io",
 ]
 READY_FILE = "/run/ethernetip-interop/ready"
 # The CIP types cpppo's simulator serves, of those the fixture format has.
@@ -217,6 +218,75 @@ def details(via, ops):
     return out
 
 
+def usage(msg):
+    print("ethernetip-interop: " + msg, file=sys.stderr)
+    return 2
+
+
+def run_io(a, doc, timeout):
+    """Class 1 input-only I/O with cpppo's implicit scanner (5.8.0).
+
+    cpppo opens input-only connections only: configuration, heartbeat and
+    input assembly instances, a heartbeat O->T (no data) and a fixed-size
+    T->O. It counts nothing: the adapter counts the T->O sequence counts it
+    sees change and the heartbeats it sent (cpppo's own counters).
+    """
+    if a.output_size or a.output_data or a.config_data or a.large or a.multicast:
+        return usage("cpppo opens input-only Class 1 connections only: --output-size 0, "
+                     "no --output-data, --config-data, --large or --multicast")
+    try:
+        profile = class1.InputOnly(configuration=a.config, heartbeat=a.output,
+                                   input_assembly=a.input, input_size=a.input_size)
+    except ValueError as e:
+        return usage("cpppo cannot open this connection: %s" % e)
+    seen = {}
+
+    class Scanner(enip_client.implicit):
+        """Keeps the Forward_Open reply, which a refusal raises past."""
+
+        def __init__(self, *args, **kwds):
+            try:
+                super(Scanner, self).__init__(*args, **kwds)
+            finally:
+                seen["established"] = getattr(self, "established", None)
+
+    try:
+        scanner = Scanner(a.host, port=a.port, timeout=timeout, io_profile=profile, rpi_us=a.rpi_ms * 1000)
+    except Exception as e:  # pylint: disable=broad-except
+        est = seen.get("established")
+        if est and "status" in est and est.status != 0:
+            ext = list(est.get("status_ext.data", []) or [])
+            doc["forwardOpen"] = {"status": est.status, "extendedStatus": ext}
+            doc["ok"] = True
+            return emit(doc)
+        doc["error"] = {"code": "failed", "message": "%s: %s" % (type(e).__name__, e)}
+        return emit(doc, 1)
+    doc["forwardOpen"] = {"status": 0}
+    conn = scanner.io.connection
+    received, last_seq, first, last, timed_out = 0, None, None, None, False
+    end = time.time() + a.duration_ms / 1000.0
+    while time.time() < end:
+        if scanner.io.connection is None:
+            timed_out = True
+            break
+        seq = conn.rx_sequence
+        if seq is not None and seq != last_seq:
+            received, last_seq, last = received + 1, seq, conn.latest
+            if first is None:
+                first = last
+        time.sleep(0.001)
+    doc.update(sent=conn.tx_sequence, received=received, timedOut=timed_out,
+               firstInput=bytes(first or b"").hex(), lastInput=bytes(last or b"").hex())
+    try:
+        scanner.close()
+        # cpppo does not check the Forward_Close reply's status.
+        doc["forwardClose"] = {"status": 0}
+    except Exception:  # pylint: disable=broad-except
+        doc["forwardClose"] = {"status": -1}
+    doc["ok"] = True
+    return emit(doc)
+
+
 def run_client(op, argv):
     p = argparse.ArgumentParser(prog="ethernetip-interop client " + op, allow_abbrev=False)
     p.add_argument("--host", required=True)
@@ -234,12 +304,28 @@ def run_client(op, argv):
     p.add_argument("--count", type=int, default=1)
     p.add_argument("--type", default="")
     p.add_argument("--values", default="")
+    p.add_argument("--connected", action="store_true")
+    p.add_argument("--large", action="store_true")
+    p.add_argument("--multicast", action="store_true")
+    p.add_argument("--config", type=lambda s: int(s, 0), default=0)
+    p.add_argument("--output", type=lambda s: int(s, 0), default=0)
+    p.add_argument("--input", type=lambda s: int(s, 0), default=0)
+    p.add_argument("--output-size", type=int, default=0)
+    p.add_argument("--input-size", type=int, default=0)
+    p.add_argument("--rpi-ms", type=int, default=10)
+    p.add_argument("--duration-ms", type=int, default=1000)
+    p.add_argument("--output-data", default="")
+    p.add_argument("--config-data", default="")
     try:
         a = p.parse_args(argv)
     except SystemExit:
         return 2
     timeout = a.timeout_ms / 1000.0
     doc = {"schemaVersion": "1.0", "adapter": ADAPTER, "operation": op, "ok": False, "error": None}
+    if a.connected and op not in ("get-attribute", "get-attributes-all", "set-attribute"):
+        return usage("--connected: cpppo's Class 3 connection carries the attribute services only here")
+    if op == "io":
+        return run_io(a, doc, timeout)
     try:
         if op == "list-identity":
             if a.transport == "udp":
@@ -278,7 +364,13 @@ def run_client(op, argv):
                 ops = [("@%d/%d/%d=(USINT)%s" % (a.cls, a.instance, a.attribute, ",".join(str(b) for b in data)), "USINT")]
             else:
                 ops = [(x, "USINT") for x in a.path]
-            via = proxy_simple(a.host, port=a.port, timeout=timeout, multiple=(op == "multiple-get"))
+            if a.connected:
+                # A Class 3 connection (cpppo's proxy_connected) to the Message
+                # Router, through the route if there is one.
+                path = ("%s/@2/1" % a.route) if a.route else "@2/1"
+                via = proxy_connected(a.host, port=a.port, timeout=timeout, connection_path=path)
+            else:
+                via = proxy_simple(a.host, port=a.port, timeout=timeout, multiple=(op == "multiple-get"))
             res = details(via, ops)
             if op == "multiple-get":
                 doc["replies"] = [{"status": sts, "data": bytes(v).hex() if isinstance(v, list) else ""} for v, sts in res]
@@ -363,8 +455,8 @@ def main(argv):
             "clientOperations": OPERATIONS,
             "clientFeatures": {"listIdentityTcp": True, "listIdentityUdp": True, "listServices": True,
                                "getAttributeSingle": True, "setAttributeSingle": True, "getAttributesAll": True,
-                               "multipleService": True, "unconnectedSend": True, "class3": False, "class1": False,
-                               "largeForwardOpen": False, "multicast": False, "inputOnly": False, "listenOnly": False,
+                               "multipleService": True, "unconnectedSend": True, "class3": True, "class1": False,
+                               "largeForwardOpen": False, "multicast": False, "inputOnly": True, "listenOnly": False,
                                "logixTags": True, "readTagFragmented": True, "tagList": False},
             "serverFeatures": {"listIdentityTcp": True, "listIdentityUdp": True, "listServices": True,
                                "listInterfaces": True, "getAttributeSingle": True, "setAttributeSingle": True,
