@@ -115,9 +115,20 @@ linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
 44 known incompatibilities, 834 n/a (832 unsupported, 2 not tested); every
 document valid against the schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
-run and its pairings are not in the tables; its last recorded run here was
-on 2026-11-13 with go-ethernetip v0.8.1 (569 passed, 59 known; 4 Class 1
-cases against OpENer and itself failed on that loaded host).
+run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
+stack workflow, run 48911782786) built go-ethernetip v0.20.0 (commit
+89305aa) and tested it with the thirteen references of harness v0.9.4,
+on linux/amd64 and linux/arm64 with the same result: **591 passed, 0
+failed, 54 known, 994 n/a**, `make smoke` 28 passed. Its own pairings:
+
+| Own image as | pass | known | n/a (unsupported, not tested) |
+|---|:-:|:-:|:-:|
+| client, against the 13 references | 54 | 4 | 46, 1 |
+| server, for the 13 references | 135 | 6 | 108, 3 |
+| client and server (itself) | 19 | 0 | 0, 2 |
+
+The four Class 1 failures of its previous recorded run (2026-11-13,
+go-ethernetip v0.8.1, on a loaded host) did not recur.
 
 #### Server opener
 
