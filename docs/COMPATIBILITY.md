@@ -116,8 +116,8 @@ linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
 document valid against the schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
 run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
-stack workflow, run 48957323295) built go-ethernetip v0.20.1 (commit
-4f107e2) and tested it with the thirteen references of harness v0.10.0,
+stack workflow, run 48969210239) built go-ethernetip v0.20.2 (commit
+1bd6f1a) and tested it with the thirteen references of harness v0.10.1,
 on linux/amd64 and linux/arm64 with the same result: **595 passed, 0
 failed, 55 known, 989 n/a**, `make smoke` 29 passed. Its own pairings:
 
@@ -127,8 +127,9 @@ failed, 55 known, 989 n/a**, `make smoke` 29 passed. Its own pairings:
 | server, for the 13 references | 136 | 6 | 106, 4 |
 | client and server (itself) | 19 | 0 | 0, 2 |
 
-Against the v0.20.0 run on harness v0.9.4 (591 passed, 54 known), the new
-pass is cpppo's Class 3 client against the own server; cpppo's input-only
+The v0.20.1 run on harness v0.10.0 (run 48957323295) had the same
+result. Against the v0.20.0 run on harness v0.9.4 (591 passed, 54 known),
+the new pass is cpppo's Class 3 client against the own server; cpppo's input-only
 `io` case is not tested against it, because the own server's first fixture
 (`logix`) has no input-only point.
 
