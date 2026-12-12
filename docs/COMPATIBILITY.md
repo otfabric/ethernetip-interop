@@ -109,10 +109,10 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-12 in CI (PR #61, commit 32d18d4), on linux/amd64 and
+Run of 2026-12-12 in CI (PR #66, commit 394472d), on linux/amd64 and
 linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
-(images built from this repository, tag `dev`): **383 cases passed, 0 failed,
-44 known incompatibilities, 834 n/a (832 unsupported, 2 not tested); every
+(images built from this repository, tag `dev`): **386 cases passed, 0 failed,
+45 known incompatibilities, 830 n/a (827 unsupported, 3 not tested); every
 document valid against the schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
 run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
@@ -142,11 +142,11 @@ go-ethernetip v0.8.1, on a loaded host) did not recur.
 | Set_Attribute_Single (assembly data) | pass | pass | pass | known | pass | pass | n/a | pass | pass | pass | pass | pass |
 | Error status (unknown attribute) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Multiple Service Packet | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Class 3 connected explicit messaging | n/a | n/a | pass | pass | pass | n/a | n/a | pass | known | n/a | known | pass |
+| Class 3 connected explicit messaging | n/a | known | pass | pass | pass | n/a | n/a | pass | known | n/a | known | pass |
 | identity operation | pass | n/a | n/a | pass | n/a | n/a | n/a | n/a | pass | pass | n/a | n/a |
 | Class 1 I/O, exclusive owner | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | known |
 | Class 1 I/O, Large_Forward_Open | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a |
-| Class 1 I/O, input only | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a |
+| Class 1 I/O, input only | pass | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a |
 | Forward_Open refusal (connection size) | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | pass |
 | Class 1 I/O, configuration data | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix Read Tag (atomic types) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -168,7 +168,7 @@ go-ethernetip v0.8.1, on a loaded host) did not recur.
 | Set_Attribute_Single (assembly data) | pass | pass | pass | pass | pass | pass | n/a | pass | pass | pass | pass | pass |
 | Error status (unknown attribute) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Multiple Service Packet | pass | pass | n/a | n/a | pass | n/a | n/a | pass | pass | n/a | pass | pass |
-| Class 3 connected explicit messaging | n/a | n/a | pass | known | pass | n/a | n/a | pass | pass | n/a | pass | pass |
+| Class 3 connected explicit messaging | n/a | pass | pass | known | pass | n/a | n/a | pass | pass | n/a | pass | pass |
 | identity operation | pass | n/a | pass | pass | n/a | pass | pass | n/a | pass | pass | n/a | n/a |
 | Class 1 I/O, exclusive owner | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Class 1 I/O, Large_Forward_Open | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -246,7 +246,7 @@ go-ethernetip v0.8.1, on a loaded host) did not recur.
 | Set_Attribute_Single (assembly data) | pass | pass | pass | pass | pass | pass | n/a | pass | pass | pass | pass | pass |
 | Error status (unknown attribute) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Multiple Service Packet | pass | pass | n/a | n/a | pass | n/a | n/a | pass | pass | n/a | pass | pass |
-| Class 3 connected explicit messaging | n/a | n/a | pass | pass | pass | n/a | n/a | pass | pass | n/a | pass | pass |
+| Class 3 connected explicit messaging | n/a | pass | pass | pass | pass | n/a | n/a | pass | pass | n/a | pass | pass |
 | identity operation | pass | n/a | pass | pass | n/a | pass | pass | n/a | pass | pass | n/a | n/a |
 | Class 1 I/O, exclusive owner | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | known |
 | Class 1 I/O, Large_Forward_Open | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a |
