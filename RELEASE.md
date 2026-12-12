@@ -27,9 +27,9 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
-## v0.9.5
+## v0.10.0
 
-**Date:** unreleased
+**Date:** 2026-12-12
 **Previous release:** v0.9.4
 
 - **The own stack is on go-ethernetip v0.20.0** (#63), which adds Forward_Open size negotiation and enforces Class 3 sizes. The Own stack workflow published `ethernetip-interop-otfabric:v0.20.0` and `:latest` after it passed against harness v0.9.4's references on amd64 and arm64: 591 passed, 0 failed, 54 known. COMPATIBILITY.md records that run and the own image's pairings.
