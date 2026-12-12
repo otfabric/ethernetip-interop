@@ -29,7 +29,7 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ## v0.9.4
 
-**Date:** unreleased
+**Date:** 2026-12-12
 **Previous release:** v0.9.3
 
 ### Changed
@@ -51,6 +51,7 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 - **otfabric/engineering policy 1.11** (was 1.9): `.otfabric/policy.yaml`, AGENTS.md, and the policy workflow with otfabric-policy v1.11.2.
 - **A failure on `main` opens an issue.** When CI (nightly), Upstream (daily) or Policy (push to `main`) fails, the run opens "<workflow> failed on main", or comments on it while it is open (`failure-on-main.yml`).
 - **New TESTING.md**: commands, outcomes, tiers, and what a failure on `main` means.
+- **COMPATIBILITY.md records the matrix at the v0.9.4 pins**: 383 passed, 0 failed, 44 known, 834 n/a on amd64 and arm64 (CI, 2026-12-12). Eight table rows changed: five of the ab_server table (its Logix and tag-list rows; cbsigma's Logix cases against it now pass), and three of the cbsigma table, where libplctag 2.7.3's generic requests now pass. The own image's figures are labelled as its last run (2026-11-13).
 
 ---
 

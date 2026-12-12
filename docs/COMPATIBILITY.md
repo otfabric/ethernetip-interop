@@ -109,15 +109,15 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-11-13 on linux/arm64, the thirteen references at the v0.8.2 pins
-(images built from this repository, tag `dev`): **369 cases passed, 0 failed,
-46 known incompatibilities, 846 n/a; every document valid against the
-schemas.** `make smoke`: every adapter, none failed. (The same references
-with the own image, `ethernetip-interop-otfabric` with go-ethernetip v0.8.1,
-as a fourteenth stack: 569 passed, 59 known, and 5 waivers of `otfabric ->
-cbsigma` no longer reproducing, now removed; 4 Class 1 cases of the own image
-against OpENer and itself failed on that loaded host and are followed up in
-the own stack. Its pairings are not in the tables.)
+Run of 2026-12-12 in CI (PR #61, commit 32d18d4), on linux/amd64 and
+linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
+(images built from this repository, tag `dev`): **383 cases passed, 0 failed,
+44 known incompatibilities, 834 n/a (832 unsupported, 2 not tested); every
+document valid against the schemas.** `make smoke`: every adapter, none
+failed. The own image (`ethernetip-interop-otfabric`) is not part of this
+run and its pairings are not in the tables; its last recorded run here was
+on 2026-11-13 with go-ethernetip v0.8.1 (569 passed, 59 known; 4 Class 1
+cases against OpENer and itself failed on that loaded host).
 
 #### Server opener
 
@@ -190,11 +190,11 @@ the own stack. Its pairings are not in the tables.)
 | Class 1 I/O, input only | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Forward_Open refusal (connection size) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Class 1 I/O, configuration data | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix Read Tag (atomic types) | n/a | pass | n/a | pass | known | pass | known | pass | pass | n/a | n/a | known |
-| Logix Read Tag Fragmented | n/a | pass | n/a | pass | n/a | pass | n/a | pass | n/a | n/a | n/a | known |
-| Logix Write Tag | n/a | pass | n/a | pass | known | pass | known | pass | pass | n/a | n/a | known |
-| Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | known |
-| Logix tag list | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix Read Tag (atomic types) | n/a | pass | known | pass | known | pass | known | pass | pass | n/a | known | pass |
+| Logix Read Tag Fragmented | n/a | pass | known | pass | n/a | pass | n/a | pass | n/a | n/a | n/a | pass |
+| Logix Write Tag | n/a | pass | known | pass | known | pass | pass | pass | pass | n/a | n/a | pass |
+| Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | pass |
+| Logix tag list | n/a | n/a | known | pass | pass | pass | n/a | pass | pass | n/a | pass | known |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server gologix
@@ -230,9 +230,9 @@ the own stack. Its pairings are not in the tables.)
 | ListIdentity (TCP) | n/a | pass | pass | n/a | pass | n/a | pass | pass | pass | n/a | pass | pass |
 | ListIdentity (UDP) | pass | pass | pass | n/a | n/a | pass | pass | pass | pass | pass | n/a | pass |
 | ListServices | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Get_Attribute_Single | pass | pass | pass | known | pass | pass | pass | pass | pass | pass | pass | pass |
-| Get_Attributes_All (Identity) | pass | pass | pass | known | pass | pass | pass | pass | pass | pass | pass | pass |
-| Set_Attribute_Single (assembly data) | pass | pass | pass | known | pass | pass | n/a | pass | pass | pass | pass | pass |
+| Get_Attribute_Single | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| Get_Attributes_All (Identity) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| Set_Attribute_Single (assembly data) | pass | pass | pass | pass | pass | pass | n/a | pass | pass | pass | pass | pass |
 | Error status (unknown attribute) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Multiple Service Packet | pass | pass | n/a | n/a | pass | n/a | n/a | pass | pass | n/a | pass | pass |
 | Class 3 connected explicit messaging | n/a | n/a | pass | pass | pass | n/a | n/a | pass | pass | n/a | pass | pass |
@@ -277,12 +277,14 @@ and EEIP.NET and EIPScanner → cbsigma; cbsigma → OpENer exchanges data too,
 but its case is a known difference for want of a Forward_Close), Logix tag services
 (against cpppo, ab_server, gologix and cbsigma, Read Tag Fragmented included;
 Write Tag Fragmented of a whole array: rseip → cpppo and ab_server, cbsigma →
-cpppo), and the tag list with templates (pycomm3, libplctag, gologix and
+cpppo and ab_server), the tag list (libplctag, gologix, pylogix, eip-rs,
+node-ethernet-ip and go-ethernet-ip (loki-os) → ab_server 2.7.3), and the tag
+list with templates (pycomm3, libplctag, gologix and
 node-ethernet-ip → cbsigma's `logix-structures`, the
 structures named after their templates). pycomm3's Logix driver, which opens
 with the tag list, runs against cbsigma, the one reference serving a usable
-one; cpppo and ab_server have none, and gologix's reply carries only names
-and types.
+one; cpppo has none, gologix's reply carries only names and types, and
+pycomm3 stops on ab_server, which has no Program Name object (class 0x64).
 
 ## Findings
 
