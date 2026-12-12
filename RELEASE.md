@@ -34,6 +34,7 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 - **The own stack is on go-ethernetip v0.20.0** (#63), which adds Forward_Open size negotiation and enforces Class 3 sizes. The Own stack workflow published `ethernetip-interop-otfabric:v0.20.0` and `:latest` after it passed against harness v0.9.4's references on amd64 and arm64: 591 passed, 0 failed, 54 known. COMPATIBILITY.md records that run and the own image's pairings.
 - **cpppo opens Class 3 and Class 1 input-only connections** as a client. `get-attribute`, `set-attribute` and `get-attributes-all` take `--connected` (cpppo's `proxy_connected`), and `io` opens an input-only connection with cpppo 5.8.0's `implicit` scanner; any other `io` connection is a usage error. The client declares `class3` and `inputOnly`, not `class1`. The `io-input-only` case now needs only `inputOnly` from the client. Against OpENer, cpppo's Class 3 is a known difference: cpppo's first sequence count is 0, which OpENer takes for a repeat and does not answer.
+- **`print-eds` (cpppo):** the cpppo image prints the EDS that cpppo 5.8.0 generates for a fixture's input-only connection (`opener-sample` by default). It gives consumers an EDS from an independent generator to parse. The creation date is fixed, so the output is stable for a given fixture and cpppo version. On the other images `print-eds` is an unknown command (exit 2), and the smoke test checks both cases.
 
 ---
 

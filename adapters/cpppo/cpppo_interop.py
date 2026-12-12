@@ -418,23 +418,81 @@ def run_client(op, argv):
         return emit(doc, 1)
 
 
+# The creation date written into every EDS print-eds generates, so that the
+# output depends only on the fixture and the cpppo version.
+EDS_CREATED = (2026, 1, 1)
+
+
+def print_eds(name):
+    """Writes the EDS cpppo 5.8.0 generates for a fixture's input-only point.
+
+    cpppo's generator (cpppo.server.enip.eds) describes one fixed-size
+    input-only connection: configuration, heartbeat (the input-only point) and
+    input assembly, with the input as a raw byte block. A fixture without
+    those three is a usage error.
+    """
+    path = fixture_path(name)
+    if path is None:
+        return usage("unknown fixture %r" % name)
+    # pylint: disable=import-outside-toplevel
+    from datetime import datetime
+    from cpppo.server.enip import class1, device, eds, logix
+    with open(path, encoding="utf-8") as f:
+        fx = json.load(f)
+    idn = fx["identity"]
+    asm = {a["kind"]: a for a in fx.get("assemblies", [])}
+    if not all(k in asm for k in ("config", "input-only", "input")):
+        return usage("fixture %s has no configuration, input-only and input assemblies" % name)
+    major, _, minor = idn["revision"].partition(".")
+
+    class Identity(device.Identity):
+        """The fixture's identity (cpppo's default is its own)."""
+
+        def __init__(self, **kwds):
+            super(Identity, self).__init__(**kwds)
+            if self.instance_id:
+                for attr, value in (("1", idn["vendorId"]), ("2", idn["deviceType"]),
+                                    ("3", idn["productCode"]), ("4", int(minor) << 8 | int(major)),
+                                    ("6", idn["serialNumber"]), ("7", idn["productName"])):
+                    self.attribute[attr][0] = value
+
+    size = asm["input"]["size"]
+    try:
+        profile = class1.InputOnly(asm["config"]["instance"], asm["input-only"]["instance"],
+                                   asm["input"]["instance"], size)
+    except ValueError as e:
+        return usage("cpppo cannot describe fixture %s: %s" % (name, e))
+    adapter = class1.Adapter(profile, lambda: b"\0" * size, ("127.0.0.1", 0))
+    try:
+        logix.setup(class1_adapter=adapter, identity_class=Identity)
+        text = eds.generate(created=datetime(*EDS_CREATED))
+    finally:
+        adapter.close()
+    sys.stdout.write(text)
+    return 0
+
+
+def fixture_path(name):
+    """The path of a baked-in fixture, or None for a bad or unknown name."""
+    if not name or "/" in name or "\\" in name or ".." in name:
+        return None
+    path = "/fixtures/%s/fixture.json" % name
+    return path if os.path.isfile(path) else None
+
+
 def print_fixture(name):
     """Writes /fixtures/<name>/fixture.json; a bad or unknown name is a usage error."""
-    if not name or "/" in name or "\\" in name or ".." in name:
-        print("invalid fixture name %s" % name, file=sys.stderr)
-        return 2
-    try:
-        with open("/fixtures/%s/fixture.json" % name, "rb") as f:
-            sys.stdout.buffer.write(f.read())
-        return 0
-    except OSError:
-        print("no fixture %s" % name, file=sys.stderr)
-        return 2
+    path = fixture_path(name)
+    if path is None:
+        return usage("no fixture %s" % name)
+    with open(path, "rb") as f:
+        sys.stdout.buffer.write(f.read())
+    return 0
 
 
 def main(argv):
     if not argv:
-        print("usage: ethernetip-interop server|client <op>|print-capabilities|print-fixture|version", file=sys.stderr)
+        print("usage: ethernetip-interop server|client <op>|print-capabilities|print-fixture|print-eds|version", file=sys.stderr)
         return 2
     cmd = argv[0]
     if cmd == "server":
@@ -469,6 +527,8 @@ def main(argv):
         })
     if cmd == "print-fixture":
         return print_fixture(argv[1] if len(argv) > 1 else "logix")
+    if cmd == "print-eds":
+        return print_eds(argv[1] if len(argv) > 1 else "opener-sample")
     if cmd == "version":
         return emit({"adapter": ADAPTER, "adapterVersion": os.environ.get("ETHERNETIP_INTEROP_ADAPTER_VERSION", "dev"),
                      "upstream": "cpppo",

@@ -69,6 +69,18 @@ then ok "print-fixture without a name"; else fail "print-fixture without a name 
 expect_exit 2 "print-fixture of an unknown name" "${IMAGE}" print-fixture no-such-fixture
 expect_exit 2 "print-fixture of a path" "${IMAGE}" print-fixture ../fixtures/logix
 
+# ---- print-eds (cpppo only): an EDS of the input-only point ----
+if [[ "${ADAPTER}" == cpppo ]]; then
+    eds=$(docker run --rm "${IMAGE}" print-eds 2>/dev/null)
+    if grep -q '^\[Connection Manager\]' <<<"${eds}" && grep -q '"20 04 24 97 2C 98 2C 64";' <<<"${eds}" \
+            && [[ "${eds}" == "$(docker run --rm "${IMAGE}" print-eds opener-sample 2>/dev/null)" ]]
+    then ok "print-eds (opener-sample: 151, 152, 100)"; else fail "print-eds prints no EDS of opener-sample's input-only point"; fi
+    expect_exit 2 "print-eds of a fixture without an input-only point" "${IMAGE}" print-eds logix
+    expect_exit 2 "print-eds of a path" "${IMAGE}" print-eds ../fixtures/opener-sample
+else
+    expect_exit 2 "print-eds (cpppo only)" "${IMAGE}" print-eds
+fi
+
 # ---- usage errors never touch the network ----
 expect_exit 2 "unknown command" "${IMAGE}" frobnicate
 if [[ "${clients}" == true ]]; then
