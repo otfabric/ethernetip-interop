@@ -59,7 +59,7 @@
     "readTagFragmented": true,
     "writeTagFragmented": true,
     "readModifyWrite": false,
-    "tagList": false,
+    "tagList": true,
     "templates": false,
     "tcpipObject": false,
     "ethernetLinkObject": false,
