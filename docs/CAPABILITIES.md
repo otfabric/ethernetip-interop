@@ -76,7 +76,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 
 | | libplctag | gologix | pylogix | etherip | eiprs | nodeeip | eeip | lokieip | cbsigma |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Upstream | libplctag 2.7.3 (C) | gologix 0.44.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
+| Upstream | libplctag 2.7.3 (C) | gologix 0.45.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
 | Server (target) | yes (ab_server) | yes | no | no | no | no | no | no | yes |
 | Client (originator) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures` |
@@ -142,7 +142,7 @@ client / server cell):
 |---------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `listIdentityTcp` | no / no | yes / yes | no | yes | yes | yes | no | yes | yes / yes |
 | `listIdentityUdp` | no / no | no / no | yes | yes | yes | yes | yes | no | yes / yes |
-| `listServices` | no / no | yes / no | no | yes | yes | no | no | yes | no / no |
+| `listServices` | no / no | yes / yes | no | yes | yes | no | no | yes | no / no |
 | `listInterfaces` | – / no | – / no | | | | | |  | – / no |
 | `getAttributeSingle` | yes / no | yes / no | yes | yes | yes | yes | yes | yes | yes / yes |
 | `setAttributeSingle` | yes / no | yes / no | yes | no | yes | yes | yes | yes | yes / yes |
@@ -162,7 +162,7 @@ client / server cell):
 | `readModifyWrite` | yes / no | no / no | yes | no | yes | yes | | no | no / no |
 | `templates` | no / no | no / no | no | no | yes | yes | | no | no / yes |
 | `configData` | no / no | no / no | | no | no | no | no | no | no / no |
-| `tagList` | yes / yes | yes / no | yes | no | yes | yes | no | yes | yes / yes |
+| `tagList` | yes / yes | yes / yes | yes | no | yes | yes | no | yes | yes / yes |
 | `tcpipObject`, `ethernetLinkObject` | – / no | – / no | | | | | |  | – / no |
 | `errorsCloseSession` | – / no | – / yes | | | | | |  | – / no |
 
@@ -180,8 +180,9 @@ gologix), OpENer's `multicast` and `listenOnly` (EEIP.NET opens both), and
 node-ethernet-ip and cbsigma read its tag list and its templates, the
 `tag-list` and `tag-list-structures` cases; pycomm3's Logix features run
 against it, since its `LogixDriver` needs the tag list first). libplctag's
-ab_server serves the tag list since 2.7.3: the `tag-list` case, and
-pycomm3's Logix cases, run against it too.
+ab_server serves the tag list since 2.7.3, and gologix since 0.45.0-beta
+(controller scope, no templates): the `tag-list` case, and pycomm3's and
+go-ethernet-ip's Logix cases, run against both too.
 
 Not exercised by the self-test, for want of a peer among the references:
 `readModifyWrite` (pycomm3, libplctag, pylogix, rseip, node-ethernet-ip;
@@ -281,7 +282,9 @@ stacks' sources ([research notes](#where-these-come-from)).
   sequence count the adapter sees (it samples every millisecond; cpppo keeps
   only the latest packet), `sent` is cpppo's O->T heartbeat count, and
   `forwardClose.status` is 0 when cpppo's Forward_Close returned (it does not
-  read the reply's status).
+  read the reply's status). The adapter sends the timeout multiplier 3 (32
+  RPIs); cpppo's default 0 (4 RPIs, 40 ms at 10 ms) ended connections on a
+  scheduling stall of the container.
 - As a client, Read Tag Fragmented continued by
   the adapter at byte offsets while the target answers 0x06 (`--type` gives
   the element size), Set_Attribute_Single sent as a typed operation (an
@@ -402,8 +405,8 @@ stacks' sources ([research notes](#where-these-come-from)).
   sent as BYTE (0xD1) / LWORD (0xD4).
 - `tag-list` probes the programs and uploads templates (STRING as
   ASCIISTRING82); `programName` null.
-- Forward_Close waits for its reply; gologix's own server never answers it.
-- Server, Class 1: Forward_Close is not answered; a Large_Forward_Open is
+- Forward_Close waits for its reply.
+- Server, Class 1: a Large_Forward_Open is
   answered with success but produces no I/O ("Large Forward Open IO
   Connections Not Yet Supported"), so the connection times out; the
   connection sizes of a Forward_Open are not checked (one an octet short is
@@ -414,7 +417,15 @@ stacks' sources ([research notes](#where-these-come-from)).
   Get_Attribute with 16-bit segments answers 0x04. Only 8-bit,
   three-segment paths.
 - ListIdentity over TCP only, with status 0x3060 and state 0xFF.
-  ListServices is answered with command 0x6F (`listServices` false).
+  ListServices (since 0.45.0-beta) names "Communications", NUL-padded to
+  16 octets.
+- Tag list (since 0.45.0-beta): Get_Instance_Attribute_List on the Symbol
+  object (0x6B), controller scope only, attributes 1, 2, 3, 5, 6, 7, 8 and
+  10; instance IDs follow the alphabetical order of the names. Not inside a
+  Multiple Service Packet (the reply is left out: libplctag times out), not
+  through Unconnected_Send without a route (0x05: rseip). Read Tag finds a
+  tag by its name only, not by the Symbol instance a tag list gives
+  (go-ethernet-ip). The adapter gives each array tag its dimension.
 - Get_Attributes_All works on `@1/1` and class 0x64. The Get_Attribute_Single
   reply is malformed (type code and reserved octet prepended; the name with
   a 4-octet length and 84 octets), its connected reply has service 0xD2.
@@ -621,10 +632,10 @@ v0.0.0-20221229063210-535f79752f63; the repository has no tags).
   list).
 - No UDP: ListIdentity and ListServices go over the TCP session after
   RegisterSession. ListServices reads a 16-octet name: cpppo's 15-octet one
-  comes back empty, gologix's with trailing spaces.
+  comes back empty.
 - Statuses it does not check: RegisterSession, Forward_Open (it keeps a
   garbage connection ID and marks itself connected) and the tag list reply
-  (except 0x06). A refused tag list (ab_server, gologix) gives an empty
+  (except 0x06). A refused tag list gives an empty
   list; an entry without a name is reported as `protocol`.
 - `--route` takes `1/<slot>` only. Generic requests go direct by default;
   Logix operations always through Unconnected_Send to `1/<slot>` (default

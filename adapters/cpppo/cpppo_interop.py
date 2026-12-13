@@ -251,7 +251,11 @@ def run_io(a, doc, timeout):
                 seen["established"] = getattr(self, "established", None)
 
     try:
-        scanner = Scanner(a.host, port=a.port, timeout=timeout, io_profile=profile, rpi_us=a.rpi_ms * 1000)
+        # cpppo's default timeout multiplier is 0: the connection expires
+        # after 4 RPIs (40 ms at 10 ms) without data, and one scheduling stall
+        # of a container ends it. 3 gives 32 RPIs, as EEIP.NET sends.
+        scanner = Scanner(a.host, port=a.port, timeout=timeout, io_profile=profile, rpi_us=a.rpi_ms * 1000,
+                          connection_timeout_multiplier=3)
     except Exception as e:  # pylint: disable=broad-except
         est = seen.get("established")
         if est and "status" in est and est.status != 0:

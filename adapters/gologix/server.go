@@ -29,7 +29,7 @@ const defaultReadyFile = "/run/ethernetip-interop/ready"
 var serverFeatures = map[string]bool{
 	"listIdentityTcp":    true,
 	"listIdentityUdp":    false,
-	"listServices":       false,
+	"listServices":       true,
 	"listInterfaces":     false,
 	"getAttributeSingle": false,
 	"setAttributeSingle": false,
@@ -47,7 +47,7 @@ var serverFeatures = map[string]bool{
 	"readTagFragmented":  false,
 	"writeTagFragmented": false,
 	"readModifyWrite":    false,
-	"tagList":            false,
+	"tagList":            true,
 	"templates":          false,
 	"configData":         false,
 	"tcpipObject":        false,
@@ -247,15 +247,17 @@ type tagProvider struct {
 	mu    sync.Mutex
 	tags  map[string]any    // lower-case name -> Go value
 	names map[string]string // lower-case name -> fixture's name
+	count map[string]int    // lower-case name -> array elements, 0 for a scalar
 }
 
 func newTagProvider(fx *fixture) *tagProvider {
-	p := &tagProvider{tags: map[string]any{}, names: map[string]string{}}
+	p := &tagProvider{tags: map[string]any{}, names: map[string]string{}, count: map[string]int{}}
 	for _, t := range fx.Tags {
 		v, _ := tagValue(t)
 		k := strings.ToLower(t.Name)
 		p.tags[k] = v
 		p.names[k] = t.Name
+		p.count[k] = t.Count
 	}
 	return p
 }
@@ -352,7 +354,14 @@ func (p *tagProvider) TagList() []gologix.ServerTagInfo {
 	out := make([]gologix.ServerTagInfo, 0, len(p.tags))
 	for k, v := range p.tags {
 		t, _ := gologix.GoVarToCIPType(v)
-		out = append(out, gologix.ServerTagInfo{Name: p.names[k], Type: t})
+		info := gologix.ServerTagInfo{Name: p.names[k], Type: t}
+		// gologix lists a tag without Dimensions as a scalar (since 0.45.0-beta),
+		// and a client that sizes its writes by the tag list refuses to write
+		// more than one element to it.
+		if n := p.count[k]; n > 0 {
+			info.Dimensions = []int{n}
+		}
+		out = append(out, info)
 	}
 	return out
 }

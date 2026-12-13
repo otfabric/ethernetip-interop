@@ -60,7 +60,10 @@ class CheckVersions(unittest.TestCase):
         self.assertEqual(self.check(), (0, []))
 
     def test_a_go_mod_version_that_the_dockerfile_does_not_build_fails(self):
-        self.edit("adapters/gologix/go.mod", "gologix v0.44.0-beta", "gologix v0.43.0")
+        # Whatever gologix is pinned to, a go.mod that names another version fails.
+        with open(os.path.join(self.root, "adapters/gologix/go.mod")) as f:
+            pinned = re.search(r"gologix (v\S+)", f.read()).group(1)
+        self.edit("adapters/gologix/go.mod", "gologix " + pinned, "gologix v0.0.1")
         self.assertFails("gologix in Dockerfile and go.mod")
 
     def test_a_pseudo_version_of_another_revision_fails(self):
