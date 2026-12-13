@@ -116,23 +116,26 @@ this branch (gologix 0.45.0-beta; images built from this repository, tag
 (811 unsupported, 3 not tested); every document valid against the
 schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
-run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
-stack workflow, run 48969210239) built go-ethernetip v0.20.2 (commit
-1bd6f1a) and tested it with the thirteen references of harness v0.10.1,
-on linux/amd64 and linux/arm64 with the same result: **595 passed, 0
-failed, 55 known, 989 n/a**, `make smoke` 29 passed. Its own pairings:
+run and its pairings are not in the tables. Its run of 2026-12-13 (the Own
+stack workflow, run 49152664204) built go-ethernetip v0.20.3 (commit
+d502c38) and tested it with the thirteen references of harness v0.10.3,
+on linux/amd64 and linux/arm64 with the same result: **610 passed, 0
+failed, 58 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
 
 | Own image as | pass | known | n/a (unsupported, not tested) |
 |---|:-:|:-:|:-:|
-| client, against the 13 references | 54 | 4 | 46, 1 |
+| client, against the 13 references | 57 | 3 | 44, 1 |
 | server, for the 13 references | 136 | 6 | 106, 4 |
 | client and server (itself) | 19 | 0 | 0, 2 |
 
-The v0.20.1 run on harness v0.10.0 (run 48957323295) had the same
-result. Against the v0.20.0 run on harness v0.9.4 (591 passed, 54 known),
-the new pass is cpppo's Class 3 client against the own server; cpppo's input-only
-`io` case is not tested against it, because the own server's first fixture
-(`logix`) has no input-only point.
+Against the v0.20.2 run on harness v0.10.1 (run 48969210239: 595 passed,
+55 known, 989 n/a), the new passes are the own client against the gologix
+0.45.0-beta server: ListServices, the tag list, and exclusive-owner I/O,
+whose known incompatibility (gologix did not answer Forward_Close) is gone. This image
+is the first with the Class 1 timeout multiplier 3. Against the v0.20.0 run
+on harness v0.9.4 (591 passed, 54 known), cpppo's Class 3 client also passes
+against the own server; cpppo's input-only `io` case is not tested against
+it, because the own server's first fixture (`logix`) has no input-only point.
 
 #### Server opener
 
