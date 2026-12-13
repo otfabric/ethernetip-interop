@@ -345,6 +345,18 @@ as not yet done): the `cbsigma ->` I/O cases stay known differences.
 | [cB-Sigma/enip#7](https://github.com/cB-Sigma/enip/issues/7) | [#24](https://github.com/otfabric/ethernetip-interop/issues/24) | Read Template at the end of a definition answers success with no data; pylogix loops (also pylogix's fault) |
 | [cB-Sigma/enip#8](https://github.com/cB-Sigma/enip/issues/8) | [#27](https://github.com/otfabric/ethernetip-interop/issues/27) | The Class 1 inactivity timer is reset only by a new O->T CIP sequence count; an originator repeating it for unchanged data (go-ethernetip) is dropped after a few packets |
 
+### gologix 0.45.0-beta
+
+Found with the `gologix` adapter in the cross-stack run of v0.10.3, read in
+gologix's source at 4329da0 and reported upstream. Each stays a known
+difference until a fixed release is pinned.
+
+| Upstream issue | Tracking | What |
+|---|---|---|
+| [danomagnum/gologix#79](https://github.com/danomagnum/gologix/issues/79) | — | A connected Multiple Service Packet leaves out the reply of any service other than Read and Write Tag while its offset table points to it (libplctag's tag list) |
+| [danomagnum/gologix#80](https://github.com/danomagnum/gologix/issues/80) | — | Read or Write Tag through Unconnected_Send with a route the router does not know closes the connection instead of answering 0x05 (rseip, before the adapter served the empty route) |
+| [danomagnum/gologix#81](https://github.com/danomagnum/gologix/issues/81) | — | Read Tag by the Symbol instance the tag list reports is not resolved (go-ethernet-ip) |
+
 ### Own stack
 
 Seen with the own image (`ethernetip-interop-otfabric`) against `cbsigma`:

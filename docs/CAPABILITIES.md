@@ -422,8 +422,10 @@ stacks' sources ([research notes](#where-these-come-from)).
 - Tag list (since 0.45.0-beta): Get_Instance_Attribute_List on the Symbol
   object (0x6B), controller scope only, attributes 1, 2, 3, 5, 6, 7, 8 and
   10; instance IDs follow the alphabetical order of the names. Not inside a
-  Multiple Service Packet (the reply is left out: libplctag times out), not
-  through Unconnected_Send without a route (0x05: rseip). Read Tag finds a
+  Multiple Service Packet (the reply is left out: libplctag times out).
+  gologix finds the tags of an Unconnected_Send by its route; the adapter
+  serves them at `1,<slot>`, at `20 02` and at the empty route (rseip sends
+  one). Read Tag finds a
   tag by its name only, not by the Symbol instance a tag list gives
   (go-ethernet-ip). The adapter gives each array tag its dimension.
 - Get_Attributes_All works on `@1/1` and class 0x64. The Get_Attribute_Single

@@ -557,13 +557,16 @@ func runTarget(args []string) int {
 		return 2
 	}
 
-	// Tags at backplane port 1, slot <slot> (gologix's usual "1,0"), and at
-	// the Message Router (20 02) for a Forward_Open without a route. I/O at
-	// the Assembly class (20 04), where an I/O connection path starts.
+	// Tags at backplane port 1, slot <slot> (gologix's usual "1,0"), at the
+	// Message Router (20 02) for a Forward_Open without a route, and at the
+	// empty route of an Unconnected_Send that addresses this device itself
+	// (rseip sends one). I/O at the Assembly class (20 04), where an I/O
+	// connection path starts.
 	router := gologix.NewRouter()
 	tags := newTagProvider(fx)
 	router.Handle([]byte{1, byte(fx.Slot)}, tags)
 	router.Handle([]byte{0x20, 0x02}, tags)
+	router.Handle([]byte{}, tags)
 	if hasClass1(fx) {
 		router.Handle([]byte{0x20, 0x04}, newIOProvider(fx))
 	}
