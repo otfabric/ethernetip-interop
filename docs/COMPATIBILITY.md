@@ -109,10 +109,10 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-13 in CI (PR #74, commit d355e54), on linux/amd64 and
+Run of 2026-12-13 in CI (PR #82, commit b5a390e), on linux/amd64 and
 linux/arm64 with the same result, the thirteen references at the pins of
 this branch (gologix 0.45.0-beta; images built from this repository, tag
-`dev`): **398 cases passed, 0 failed, 49 known incompatibilities, 814 n/a
+`dev`): **400 cases passed, 0 failed, 47 known incompatibilities, 814 n/a
 (811 unsupported, 3 not tested); every document valid against the
 schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
@@ -235,11 +235,11 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Class 1 I/O, input only | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Forward_Open refusal (connection size) | known | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | known | n/a | known |
 | Class 1 I/O, configuration data | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix Read Tag (atomic types) | n/a | pass | pass | pass | pass | pass | known | known | pass | n/a | known | pass |
+| Logix Read Tag (atomic types) | n/a | pass | pass | pass | pass | pass | known | pass | pass | n/a | known | pass |
 | Logix Read Tag Fragmented | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix Write Tag | n/a | known | pass | pass | pass | pass | pass | known | pass | n/a | n/a | pass |
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix tag list | n/a | n/a | pass | known | pass | pass | n/a | known | pass | n/a | pass | pass |
+| Logix tag list | n/a | n/a | pass | known | pass | pass | n/a | pass | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server cbsigma
