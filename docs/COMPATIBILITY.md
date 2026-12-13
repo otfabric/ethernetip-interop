@@ -15,7 +15,7 @@ any library that consumes the images.
 | `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) | 5.8.0 | PyPI wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640` (tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`); greenery 2.1, sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1` | independent, Python |
 | `pycomm3` | [pycomm3](https://github.com/ottowayi/pycomm3) | 1.2.16 | PyPI wheel SHA-256 `88e95c70472154ee32233f76af126526db208830e1e803eb9f621c8bd1d8fcd0` (commit `36aeb19b5cb47495df9fd1caa38ce9d2f6d12ea3`) | independent, Python |
 | `libplctag` | [libplctag](https://github.com/libplctag/libplctag) | v2.7.3 | commit `1db46c3f3763d9711104dc09f005d0687f0ad2ab`, GitHub archive SHA-256 `80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1` | independent, C |
-| `gologix` | [gologix](https://github.com/danomagnum/gologix) | v0.44.0-beta | commit `647a0b87b756d42e37ac0f65c5762dc89036152c`, Go module sum `h1:QrkDcR4ZFmtZ2lhWpdiE+8025nTwO4BulJkPZV+wsp8=` | independent, Go |
+| `gologix` | [gologix](https://github.com/danomagnum/gologix) | v0.45.0-beta | commit `4329da0c0ab5f8b4917d824430eecbe0ba5955ea`, Go module sum `h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k=` | independent, Go |
 | `pylogix` | [pylogix](https://github.com/dmroeder/pylogix) | 1.1.8 | PyPI wheel SHA-256 `6ad22342bde7fc6672fd7ad25e4a3fd5b6f04f803c474f7a8834a8bdd558a4ba` (commit `7c0eb33d297a231eee947f7a4b8fc3096469ce49`) | independent, Python |
 | `etherip` | [etherip](https://github.com/ornl-epics/etherip) | main, V1.0-67 | commit `ce0688ae51be5652ec200fbe389667b36a638323`, GitHub archive SHA-256 `35ad2cbb710be5bef6cae0b2441a9397534249ddb33e9ac4e1e377b2e6546c7e` | independent, Java |
 | `eiprs` | [eip-rs (rseip)](https://github.com/Joylei/eip-rs) | main, 0.3.1-2 | commit `16e2236afb65acc9c82ebdcfbdcbba72e93b3887`, GitHub archive SHA-256 `92cccb84822056e23ab93a2d200f11ebf7a3c6813648eaf081d653d2961da77b`; crates in `Cargo.lock` | independent, Rust |
@@ -44,7 +44,7 @@ digest-pinned base image has moved:
 
 - **Release pins** (libplctag, gologix, cpppo, pycomm3, pylogix, nodeeip,
   cbsigma) are compared with the newest release: git tags of
-  libplctag/libplctag and cB-Sigma/enip, PyPI, npm (`ethernet-ip`). Every gologix tag is a pre-release (`v0.44.0-beta`), so
+  libplctag/libplctag and cB-Sigma/enip, PyPI, npm (`ethernet-ip`). Every gologix tag is a pre-release (`v0.45.0-beta`), so
   its newest tag counts as its latest.
 - **Default-branch pins** (opener, eipscanner, etherip, eiprs, eeip,
   lokieip) are compared with the head of the default branch: the pin is behind
@@ -109,11 +109,12 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-12 in CI (PR #66, commit 394472d), on linux/amd64 and
-linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
-(images built from this repository, tag `dev`): **386 cases passed, 0 failed,
-45 known incompatibilities, 830 n/a (827 unsupported, 3 not tested); every
-document valid against the schemas.** `make smoke`: every adapter, none
+Run of 2026-12-13 in CI (PR #74, commit d355e54), on linux/amd64 and
+linux/arm64 with the same result, the thirteen references at the pins of
+this branch (gologix 0.45.0-beta; images built from this repository, tag
+`dev`): **398 cases passed, 0 failed, 49 known incompatibilities, 814 n/a
+(811 unsupported, 3 not tested); every document valid against the
+schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
 run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
 stack workflow, run 48969210239) built go-ethernetip v0.20.2 (commit
@@ -217,7 +218,7 @@ the new pass is cpppo's Class 3 client against the own server; cpppo's input-onl
 |------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | ListIdentity (TCP) | n/a | pass | pass | n/a | pass | n/a | pass | pass | pass | n/a | pass | pass |
 | ListIdentity (UDP) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| ListServices | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| ListServices | n/a | pass | n/a | n/a | pass | n/a | known | pass | n/a | n/a | pass | n/a |
 | Get_Attribute_Single | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Get_Attributes_All (Identity) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Set_Attribute_Single (assembly data) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -230,11 +231,11 @@ the new pass is cpppo's Class 3 client against the own server; cpppo's input-onl
 | Class 1 I/O, input only | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Forward_Open refusal (connection size) | known | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | known | n/a | known |
 | Class 1 I/O, configuration data | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix Read Tag (atomic types) | n/a | pass | n/a | pass | pass | pass | known | known | pass | n/a | n/a | pass |
+| Logix Read Tag (atomic types) | n/a | pass | pass | pass | pass | pass | known | known | pass | n/a | known | pass |
 | Logix Read Tag Fragmented | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix Write Tag | n/a | known | n/a | pass | pass | pass | pass | known | pass | n/a | n/a | pass |
+| Logix Write Tag | n/a | known | pass | pass | pass | pass | pass | known | pass | n/a | n/a | pass |
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix tag list | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix tag list | n/a | n/a | pass | known | pass | pass | n/a | known | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server cbsigma

@@ -110,10 +110,10 @@ implementations:
     upstream: "gologix"
     repository: "https://github.com/danomagnum/gologix"
     module: "github.com/danomagnum/gologix"
-    version: "0.44.0-beta"         # tag v0.44.0-beta (Go module version)
-    revision: "647a0b87b756d42e37ac0f65c5762dc89036152c"   # tag commit
-    source_sha256: "43a73e8d886e647f8edfbcbc3ce73b9209ac151a17a351effac10353bb4fc76f"   # GitHub archive of the commit
-    module_sum: "h1:QrkDcR4ZFmtZ2lhWpdiE+8025nTwO4BulJkPZV+wsp8="   # go.sum, verified at build
+    version: "0.45.0-beta"         # tag v0.45.0-beta (Go module version)
+    revision: "4329da0c0ab5f8b4917d824430eecbe0ba5955ea"   # tag commit
+    source_sha256: "8b940a409ffa3bf94846d46a4e9bf09edde9ef1eba584aa24cbd75be6d7f8a36"   # GitHub archive of the commit
+    module_sum: "h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k="   # go.sum, verified at build
     license: "MIT"
     language: "Go"
     independent_engine: true

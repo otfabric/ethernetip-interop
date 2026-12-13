@@ -136,7 +136,7 @@ pinned GitHub archive above.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| gologix ((c) 2022 danomagnum), compiled in | v0.44.0-beta, `647a0b87b756d42e37ac0f65c5762dc89036152c` (Go module sum `h1:QrkDcR4ZFmtZ2lhWpdiE+8025nTwO4BulJkPZV+wsp8=`) | MIT | https://github.com/danomagnum/gologix |
+| gologix ((c) 2022 danomagnum), compiled in | v0.45.0-beta, `4329da0c0ab5f8b4917d824430eecbe0ba5955ea` (Go module sum `h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k=`) | MIT | https://github.com/danomagnum/gologix |
 | crc16 ((c) 2014 Nick Patavalis), compiled in | v0.0.0-20161013170008-4128ccbe47c3 | BSD-2-Clause | https://github.com/npat-efault/crc16 |
 | Adapter | this repository, `adapters/gologix/` | MIT | https://github.com/otfabric/ethernetip-interop |
 | Base system | Debian trixie-slim | various; see `/usr/share/doc/*/copyright` in the image | https://www.debian.org |

@@ -191,6 +191,10 @@ func prepare(op string, c *clientFlags) (*prepared, error) {
 			ConfigInstance: uint32(c.cfgInst), OutputInstance: uint32(c.outInst), InputInstance: uint32(c.inInst),
 			OutputSize: c.outSize, InputSize: c.inSize, RPI: time.Duration(c.rpi) * time.Millisecond,
 			Large: c.large, Multicast: c.multicast, ConfigData: cd, Output: out,
+			// The default multiplier 0 ends a connection after 4 RPIs (40 ms at
+			// 10 ms) without data, which one scheduling stall of a container
+			// reaches. 3 gives 32 RPIs, as EEIP.NET sends.
+			TimeoutMultiplier: 3,
 		}
 	case "read-tag":
 		if c.tag == "" {

@@ -27,6 +27,18 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.10.3
+
+**Date:** unreleased
+**Previous release:** v0.10.2
+
+- **gologix 0.45.0-beta** (was 0.44.0-beta; #73). Its server now answers ListServices with its own command (0x04, was SendRRData 0x6F; the name NUL-padded) and Forward_Close, and serves the tag list (Get_Instance_Attribute_List on the Symbol object, controller scope), so the gologix adapter declares `listServices` and `tagList` as a server and gives gologix each array tag's dimension. New passes against the gologix server: ListServices for cpppo, gologix, rseip and go-ethernet-ip (loki-os); the tag list for gologix, pycomm3, pylogix, node-ethernet-ip, go-ethernet-ip and enip; pycomm3's Logix Read and Write Tag, which need the tag list first. New known incompatibilities, gologix at fault unless noted: libplctag's tag list (sent inside a Multiple Service Packet, whose reply gologix leaves out), rseip's tag list (Unconnected_Send with an empty route: 0x05), go-ethernet-ip's (loki-os) Read Tag by Symbol instance, and etherip's ListServices (etherip keeps the NUL padding of the name). The own image's I/O against gologix now closes cleanly: that known incompatibility is removed.
+- **Class 1 timeout multiplier 3** in the cpppo adapter and the own adapter (was each stack's default, 0: the connection expired after 4 RPIs, 40 ms at the 10 ms RPI of the cases). One scheduling stall of a container ended a connection: cpppo's input-only case against OpENer and the own image's I/O against itself failed about one run in three or four locally.
+- `scripts/test_check_versions.py` reads the gologix version from `go.mod` instead of naming it.
+- CI: `scripts/retry.sh` retries pushes that GHCR answers with "unknown blob" (#72).
+
+---
+
 ## v0.10.2
 
 **Date:** 2026-12-12
