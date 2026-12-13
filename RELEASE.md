@@ -27,6 +27,17 @@ manual workflow and no releases (`own/go-ethernetip/README.md`).
 
 ---
 
+## v0.10.4
+
+**Date:** 2026-12-13
+**Previous release:** v0.10.3
+
+The thirteen reference images are rebuilt from the same upstream pins as v0.10.3, with no adapter, contract or fixture change. The only change since v0.10.3 is to the own stack, which is not part of a release:
+
+- **The own stack is on go-ethernetip v0.20.3** (#76), whose only change is its interop suite's move to harness v0.10.3. This is the first published own image with the Class 1 timeout multiplier 3 of v0.10.3. The Own stack workflow (run 49152664204) published `ethernetip-interop-otfabric:v0.20.3` and `:latest` after it passed against harness v0.10.3's references on amd64 and arm64: 610 passed, 0 failed, 58 known (v0.20.2 on harness v0.10.1: 595 passed, 55 known). The new passes are the own client against the gologix 0.45.0-beta server: ListServices, the tag list and exclusive-owner I/O. COMPATIBILITY.md records that run (#77).
+
+---
+
 ## v0.10.3
 
 **Date:** 2026-12-13
