@@ -109,11 +109,12 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-12 in CI (PR #66, commit 394472d), on linux/amd64 and
-linux/arm64 with the same result, the thirteen references at the v0.9.4 pins
-(images built from this repository, tag `dev`): **386 cases passed, 0 failed,
-45 known incompatibilities, 830 n/a (827 unsupported, 3 not tested); every
-document valid against the schemas.** `make smoke`: every adapter, none
+Run of 2026-12-13 in CI (PR #74, commit d355e54), on linux/amd64 and
+linux/arm64 with the same result, the thirteen references at the pins of
+this branch (gologix 0.45.0-beta; images built from this repository, tag
+`dev`): **398 cases passed, 0 failed, 49 known incompatibilities, 814 n/a
+(811 unsupported, 3 not tested); every document valid against the
+schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
 run and its pairings are not in the tables. Its run of 2026-12-12 (the Own
 stack workflow, run 48969210239) built go-ethernetip v0.20.2 (commit
