@@ -19,6 +19,18 @@ Tags are immutable. A fix is a new version.
 The `ethernetip-interop-otfabric` image is not part of these releases. It has its own
 manual workflow and no releases (`own/go-ethernetip/README.md`).
 
+Release only when the reference images or what they are tested with change:
+an adapter, an upstream pin, a base image, a case, a fixture, the contract,
+a schema or a script the release runs. A change to the own stack alone, a
+new run of the `ethernetip-interop-otfabric` image or a documentation change
+is merged to `main` and waits for the next release that has one of these;
+it gets no release of its own. Such a release would rebuild the same images
+under new digests, consumers would re-pin to them without a different
+result, and a new go-ethernetip release would lead to another own-image
+build and another release. The first paragraph of the notes says whether
+the reference images changed, so that a consumer can skip a release that
+does not change them.
+
 | What changed | Version |
 |--------------|---------|
 | Contract or fixture format changed incompatibly | major |
