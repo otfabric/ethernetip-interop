@@ -41,7 +41,7 @@ does not change them.
 
 ## v0.10.5
 
-**Date:** unreleased
+**Date:** 2026-12-14
 **Previous release:** v0.10.4
 
 The gologix image changes; the other twelve reference images are rebuilt from the same upstream pins as v0.10.4.
