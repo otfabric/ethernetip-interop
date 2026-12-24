@@ -116,11 +116,11 @@ this branch (gologix 0.45.0-beta; images built from this repository, tag
 (811 unsupported, 3 not tested); every document valid against the
 schemas.** `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
-run and its pairings are not in the tables. Its run of 2026-12-13 (the Own
-stack workflow, run 49160064357) built go-ethernetip v0.20.4 (commit
-210a1e0) and tested it with the thirteen references of harness v0.10.4,
-on linux/amd64 and linux/arm64 with the same result: **610 passed, 0
-failed, 58 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
+run and its pairings are not in the tables. Its run of 2026-12-24 (the Own
+stack workflow, run 51577740394) built go-ethernetip v0.21.0 (commit
+cb97f81) and tested it with the thirteen references of harness v0.10.5,
+on linux/amd64 and linux/arm64 with the same result: **612 passed, 0
+failed, 56 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
 
 | Own image as | pass | known | n/a (unsupported, not tested) |
 |---|:-:|:-:|:-:|
@@ -128,12 +128,14 @@ failed, 58 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
 | server, for the 13 references | 136 | 6 | 106, 4 |
 | client and server (itself) | 19 | 0 | 0, 2 |
 
-The v0.20.3 run on harness v0.10.3 (run 49152664204) had the same result.
-Against the v0.20.2 run on harness v0.10.1 (run 48969210239: 595 passed,
-55 known, 989 n/a), the new passes are the own client against the gologix
+The own pairings are those of the v0.20.4 run on harness v0.10.4 (run
+49160064357) and the v0.20.3 run on harness v0.10.3 (run 49152664204), which
+both had 610 passed and 58 known; the two new passes are rseip's Read Tag and
+tag list against the gologix server of harness v0.10.5. Against the v0.20.2
+run on harness v0.10.1 (run 48969210239: 595 passed, 55 known, 989 n/a), the new passes are the own client against the gologix
 0.45.0-beta server: ListServices, the tag list, and exclusive-owner I/O,
-whose known incompatibility (gologix did not answer Forward_Close) is gone. This image
-is the first with the Class 1 timeout multiplier 3. Against the v0.20.0 run
+whose known incompatibility (gologix did not answer Forward_Close) is gone. The
+v0.20.3 image is the first with the Class 1 timeout multiplier 3. Against the v0.20.0 run
 on harness v0.9.4 (591 passed, 54 known), cpppo's Class 3 client also passes
 against the own server; cpppo's input-only `io` case is not tested against
 it, because the own server's first fixture (`logix`) has no input-only point.
