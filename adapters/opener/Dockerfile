@@ -9,7 +9,7 @@
 # pinned commit, verified by its SHA-256, mirrored in versions.yaml.
 
 ARG BASE_REGISTRY=docker.io/library
-ARG DEBIAN_DIGEST=sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ARG DEBIAN_DIGEST=sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 FROM ${BASE_REGISTRY}/debian:trixie-slim@${DEBIAN_DIGEST} AS build
 ARG UPSTREAM_SHA=fb90c9918081c184b1876ce0c893168cf8b5653c

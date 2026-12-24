@@ -5,7 +5,7 @@
 # images of the Makefile are the source of truth for a build:
 # scripts/check-versions.sh fails when this file disagrees with them.
 
-interop_version: "0.10.5"
+interop_version: "0.10.6"
 contract_version: "1.0"        # docs/CONTAINER_CONTRACT.md; documents carry schemaVersion "1.0", the compatible line
 fixture_schema: "1.0"          # fixtures/schema/ethernetip-fixture.schema.json
 
@@ -54,9 +54,9 @@ implementations:
     upstream: "cpppo"
     repository: "https://github.com/pjkundert/cpppo"
     package: "cpppo"
-    version: "5.8.0"             # PyPI wheel
-    revision: "bce7a505fd5be7ee0af0b20b3c71e43b50047b89"   # tag commit
-    wheel_sha256: "59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640"
+    version: "6.1.0"             # PyPI wheel
+    revision: "88b20c22c9fed40cc19ef8e8d88534906348f06a"   # tag commit
+    wheel_sha256: "d0edd1a0c3ab6a7858d9aecd5a6682f73ac2b6df6ab15bb28effffdce2844ef4"
     license: "GPL-3.0"
     language: "Python"
     independent_engine: true
@@ -110,10 +110,10 @@ implementations:
     upstream: "gologix"
     repository: "https://github.com/danomagnum/gologix"
     module: "github.com/danomagnum/gologix"
-    version: "0.45.0-beta"         # tag v0.45.0-beta (Go module version)
-    revision: "4329da0c0ab5f8b4917d824430eecbe0ba5955ea"   # tag commit
-    source_sha256: "8b940a409ffa3bf94846d46a4e9bf09edde9ef1eba584aa24cbd75be6d7f8a36"   # GitHub archive of the commit
-    module_sum: "h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k="   # go.sum, verified at build
+    version: "0.46.0-beta"         # tag v0.46.0-beta (Go module version)
+    revision: "fc570de82b8ddae351ca0405342ddc33ae98c09f"   # tag commit
+    source_sha256: "ec779f929c41d369e95585b96a5266e922e5445ca2ba80d6f66896ef1527a34b"   # GitHub archive of the commit
+    module_sum: "h1:eg2GD7k+u+5r/KZGkpOvnHgmkRhYpHI0kl0voTZ1Vks="   # go.sum, verified at build
     license: "MIT"
     language: "Go"
     independent_engine: true
@@ -291,16 +291,16 @@ own_implementations:
 base_images:
   # Digests recorded 2026-12-11 (every tag that moved since 2026-11-12, #39); the Dockerfiles pin these by digest.
   # used by: opener, eipscanner, libplctag, gologix, lokieip, eiprs, cbsigma, otfabric (own/go-ethernetip)
-  debian_trixie_slim: "docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+  debian_trixie_slim: "docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
   python_3_14_10_slim_trixie: "docker.io/library/python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
   maven_3_9_16_temurin_21_noble: "docker.io/library/maven:3.9.16-eclipse-temurin-21-noble@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320"
   temurin_21_0_13_jre_noble: "docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060"
   # used by: gologix, lokieip, cbsigma, otfabric (own/go-ethernetip); digest recorded 2026-12-11 (Go 1.27.5: GO-2026-7038; tag moved again the same day)
-  golang_1_27_5_trixie: "docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c"
+  golang_1_27_5_trixie: "docker.io/library/golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50"
   rust_1_100_0_slim_trixie: "docker.io/library/rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67"
   node_24_22_3_trixie_slim: "docker.io/library/node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4"
-  dotnet_sdk_10_0: "mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd"
-  dotnet_runtime_10_0: "mcr.microsoft.com/dotnet/runtime:10.0@sha256:521b9fe16b7ddb58d74c6b8c2a9a5cce1c1b75cfa9a76a51086a88362a10f4d8"
+  dotnet_sdk_10_0: "mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60"
+  dotnet_runtime_10_0: "mcr.microsoft.com/dotnet/runtime:10.0@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d"
 
 # The tooling of the Makefile, scripts/lib.sh and the workflows, pinned by
 # version and digest (multi-arch indexes; the Makefile pulls the images
@@ -309,7 +309,7 @@ base_images:
 # Python packages are in scripts/requirements.txt, with their hashes.
 tooling:
   shellcheck: "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
-  python: "library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+  python: "library/python:3.12.16-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
   binfmt: "tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0"
   buildkit: "moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe"
   govulncheck: "golang.org/x/vuln/cmd/govulncheck@v1.9.0"   # run with the golang image of the Go adapters (base_images)

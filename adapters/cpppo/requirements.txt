@@ -1,5 +1,5 @@
 # cpppo and the one dependency its EtherNet/IP code imports, pinned by version
 # and hash (also in versions.yaml). cpppo's other declared dependency,
 # crypto_licensing, is not used by the EtherNet/IP code and not installed.
-cpppo==5.8.0 --hash=sha256:59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640
+cpppo==6.1.0 --hash=sha256:d0edd1a0c3ab6a7858d9aecd5a6682f73ac2b6df6ab15bb28effffdce2844ef4
 greenery==2.1 --hash=sha256:759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1

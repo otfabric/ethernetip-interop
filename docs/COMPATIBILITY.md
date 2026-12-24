@@ -12,10 +12,10 @@ any library that consumes the images.
 |---------|----------|--------|-----|--------|
 | `opener` | [OpENer](https://github.com/EIPStackGroup/OpENer) | master, v2.3-592 | commit `fb90c9918081c184b1876ce0c893168cf8b5653c`, GitHub archive SHA-256 `b8678978fa0bb436b47ae6e703a3e12b2c4cbd8fc612f8b54ef79171febd699f` | independent, C |
 | `eipscanner` | [EIPScanner](https://github.com/nimbuscontrols/EIPScanner) | master, 1.3.0-33 | commit `12c89a57ec2e7449efb1348be52af10be9ef9701`, GitHub archive SHA-256 `3efbb95bff91501328b5899dd635cfee61ec11f59f3ad7609812fb65211ddc63` | independent, C++ |
-| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) | 5.8.0 | PyPI wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640` (tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`); greenery 2.1, sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1` | independent, Python |
+| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) | 6.1.0 | PyPI wheel SHA-256 `d0edd1a0c3ab6a7858d9aecd5a6682f73ac2b6df6ab15bb28effffdce2844ef4` (tag commit `88b20c22c9fed40cc19ef8e8d88534906348f06a`); greenery 2.1, sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1` | independent, Python |
 | `pycomm3` | [pycomm3](https://github.com/ottowayi/pycomm3) | 1.2.16 | PyPI wheel SHA-256 `88e95c70472154ee32233f76af126526db208830e1e803eb9f621c8bd1d8fcd0` (commit `36aeb19b5cb47495df9fd1caa38ce9d2f6d12ea3`) | independent, Python |
 | `libplctag` | [libplctag](https://github.com/libplctag/libplctag) | v2.7.3 | commit `1db46c3f3763d9711104dc09f005d0687f0ad2ab`, GitHub archive SHA-256 `80e2a32673fb0a5ee9ac9c30177a06dbdfd7db1cb7927c9c2decf660e25023e1` | independent, C |
-| `gologix` | [gologix](https://github.com/danomagnum/gologix) | v0.45.0-beta | commit `4329da0c0ab5f8b4917d824430eecbe0ba5955ea`, Go module sum `h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k=` | independent, Go |
+| `gologix` | [gologix](https://github.com/danomagnum/gologix) | v0.46.0-beta | commit `fc570de82b8ddae351ca0405342ddc33ae98c09f`, Go module sum `h1:eg2GD7k+u+5r/KZGkpOvnHgmkRhYpHI0kl0voTZ1Vks=` | independent, Go |
 | `pylogix` | [pylogix](https://github.com/dmroeder/pylogix) | 1.1.8 | PyPI wheel SHA-256 `6ad22342bde7fc6672fd7ad25e4a3fd5b6f04f803c474f7a8834a8bdd558a4ba` (commit `7c0eb33d297a231eee947f7a4b8fc3096469ce49`) | independent, Python |
 | `etherip` | [etherip](https://github.com/ornl-epics/etherip) | main, V1.0-67 | commit `ce0688ae51be5652ec200fbe389667b36a638323`, GitHub archive SHA-256 `35ad2cbb710be5bef6cae0b2441a9397534249ddb33e9ac4e1e377b2e6546c7e` | independent, Java |
 | `eiprs` | [eip-rs (rseip)](https://github.com/Joylei/eip-rs) | main, 0.3.1-2 | commit `16e2236afb65acc9c82ebdcfbdcbba72e93b3887`, GitHub archive SHA-256 `92cccb84822056e23ab93a2d200f11ebf7a3c6813648eaf081d653d2961da77b`; crates in `Cargo.lock` | independent, Rust |
@@ -44,7 +44,7 @@ digest-pinned base image has moved:
 
 - **Release pins** (libplctag, gologix, cpppo, pycomm3, pylogix, nodeeip,
   cbsigma) are compared with the newest release: git tags of
-  libplctag/libplctag and cB-Sigma/enip, PyPI, npm (`ethernet-ip`). Every gologix tag is a pre-release (`v0.45.0-beta`), so
+  libplctag/libplctag and cB-Sigma/enip, PyPI, npm (`ethernet-ip`). Every gologix tag is a pre-release (`v0.46.0-beta`), so
   its newest tag counts as its latest.
 - **Default-branch pins** (opener, eipscanner, etherip, eiprs, eeip,
   lokieip) are compared with the head of the default branch: the pin is behind
@@ -109,12 +109,12 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-13 in CI (PR #82, commit b5a390e), on linux/amd64 and
-linux/arm64 with the same result, the thirteen references at the pins of
-this branch (gologix 0.45.0-beta; images built from this repository, tag
-`dev`): **400 cases passed, 0 failed, 47 known incompatibilities, 814 n/a
-(811 unsupported, 3 not tested); every document valid against the
-schemas.** `make smoke`: every adapter, none
+Run of 2026-12-24 on linux/arm64, the thirteen references at the pins of
+v0.10.6 (cpppo 6.1.0, gologix 0.46.0-beta; images built from this
+repository, tag `dev`): **402 cases passed, 0 failed, 45 known
+incompatibilities, 814 n/a (811 unsupported, 3 not tested).** The two new
+passes are cpppo's Class 3 against OpENer and libplctag's tag list against
+gologix. `make smoke`: every adapter, none
 failed. The own image (`ethernetip-interop-otfabric`) is not part of this
 run and its pairings are not in the tables. Its run of 2026-12-24 (the Own
 stack workflow, run 51577740394) built go-ethernetip v0.21.0 (commit
@@ -152,7 +152,7 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Set_Attribute_Single (assembly data) | pass | pass | pass | known | pass | pass | n/a | pass | pass | pass | pass | pass |
 | Error status (unknown attribute) | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | Multiple Service Packet | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Class 3 connected explicit messaging | n/a | known | pass | pass | pass | n/a | n/a | pass | known | n/a | known | pass |
+| Class 3 connected explicit messaging | n/a | pass | pass | pass | pass | n/a | n/a | pass | known | n/a | known | pass |
 | identity operation | pass | n/a | n/a | pass | n/a | n/a | n/a | n/a | pass | pass | n/a | n/a |
 | Class 1 I/O, exclusive owner | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | known |
 | Class 1 I/O, Large_Forward_Open | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a |
@@ -241,7 +241,7 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Logix Read Tag Fragmented | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix Write Tag | n/a | known | pass | pass | pass | pass | pass | known | pass | n/a | n/a | pass |
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix tag list | n/a | n/a | pass | known | pass | pass | n/a | pass | pass | n/a | pass | pass |
+| Logix tag list | n/a | n/a | pass | pass | pass | pass | n/a | pass | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server cbsigma
@@ -314,7 +314,7 @@ pycomm3 stops on ab_server, which has no Program Name object (class 0x64).
   served its built-in 1756-L61 identity (serial 7079450, state 255, address
   0.0.0.0). The adapter now loads its generated configuration: the fixture's
   identity, state 3 and the container's address.
-- **cpppo (5.2.5 to 5.8.0) packs the UINTs of its ListIdentity reply as signed 16-bit
+- **cpppo (5.2.5 to 6.1.0) packs the UINTs of its ListIdentity reply as signed 16-bit
   integers** (`'h'`): with vendor id 65535 it raises and answers nothing.
   The adapter refuses fixtures with a vendor id, device type or product code
   above 32767 (exit 4); hence it cannot serve the `adapter` fixture.
@@ -347,11 +347,11 @@ as not yet done): the `cbsigma ->` I/O cases stay known differences.
 | [cB-Sigma/enip#7](https://github.com/cB-Sigma/enip/issues/7) | [#24](https://github.com/otfabric/ethernetip-interop/issues/24) | Read Template at the end of a definition answers success with no data; pylogix loops (also pylogix's fault) |
 | [cB-Sigma/enip#8](https://github.com/cB-Sigma/enip/issues/8) | [#27](https://github.com/otfabric/ethernetip-interop/issues/27) | The Class 1 inactivity timer is reset only by a new O->T CIP sequence count; an originator repeating it for unchanged data (go-ethernetip) is dropped after a few packets |
 
-### gologix 0.45.0-beta
+### gologix
 
 Found with the `gologix` adapter in the cross-stack run of v0.10.3, read in
-gologix's source at 4329da0 and reported upstream. Each stays a known
-difference until a fixed release is pinned.
+gologix's source at 4329da0 (0.45.0-beta) and reported upstream. All three
+are fixed in 0.46.0-beta, pinned since v0.10.6.
 
 | Upstream issue | Tracking | What |
 |---|---|---|
