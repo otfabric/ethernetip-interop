@@ -100,7 +100,7 @@ imports it.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| cpppo ((c) 2013 Hard Consulting Corporation; Dominion Research & Development Corp.) | 5.8.0 (PyPI wheel SHA-256 `59857c996229b16c294bec72e65f4dc92b228f145fd56fc23aed8901c7869640`; tag commit `bce7a505fd5be7ee0af0b20b3c71e43b50047b89`) | GPL-3.0 (cpppo is dual-licensed: GPL-3.0 or a negotiated proprietary licence; used here under the GPL) | https://github.com/pjkundert/cpppo |
+| cpppo ((c) 2013-2026 Hard Consulting Corporation; Dominion Research & Development Corp.) | 6.1.0 (PyPI wheel SHA-256 `d0edd1a0c3ab6a7858d9aecd5a6682f73ac2b6df6ab15bb28effffdce2844ef4`; tag commit `88b20c22c9fed40cc19ef8e8d88534906348f06a`) | GPL-3.0-or-later (cpppo is dual-licensed: GPL-3.0-or-later or a negotiated proprietary licence; used here under the GPL) | https://github.com/pjkundert/cpppo |
 | greenery (Sam Hughes, "qntm") | 2.1 (PyPI sdist SHA-256 `759c3bf40b6fe6ef0a6b373230d07470e0e315f32bcdbaf381901b0d8a6f91d1`) | MIT | https://github.com/qntm/greenery |
 | Python | 3.14.10 (official `python:3.14.10-slim-trixie` image) | PSF-2.0 | https://www.python.org |
 | Adapter | this repository, `adapters/cpppo/` | GPL-3.0-or-later | https://github.com/otfabric/ethernetip-interop |
@@ -136,7 +136,7 @@ pinned GitHub archive above.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| gologix ((c) 2022 danomagnum), compiled in | v0.45.0-beta, `4329da0c0ab5f8b4917d824430eecbe0ba5955ea` (Go module sum `h1:SVqEguXAB0T6kaDGJQ9rXRcARAQucfRBGxghCZo/Z9k=`) | MIT | https://github.com/danomagnum/gologix |
+| gologix ((c) 2022 danomagnum), compiled in | v0.46.0-beta, `fc570de82b8ddae351ca0405342ddc33ae98c09f` (Go module sum `h1:eg2GD7k+u+5r/KZGkpOvnHgmkRhYpHI0kl0voTZ1Vks=`) | MIT | https://github.com/danomagnum/gologix |
 | crc16 ((c) 2014 Nick Patavalis), compiled in | v0.0.0-20161013170008-4128ccbe47c3 | BSD-2-Clause | https://github.com/npat-efault/crc16 |
 | Adapter | this repository, `adapters/gologix/` | MIT | https://github.com/otfabric/ethernetip-interop |
 | Base system | Debian trixie-slim | various; see `/usr/share/doc/*/copyright` in the image | https://www.debian.org |

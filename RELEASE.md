@@ -39,6 +39,21 @@ does not change them.
 
 ---
 
+## v0.10.6
+
+**Date:** 2026-12-24
+**Previous release:** v0.10.5
+
+The cpppo and gologix images change upstream versions; the others are rebuilt from the same upstream pins, most of them on newer base images. The contract does not change.
+
+- **gologix 0.46.0-beta** (was 0.45.0-beta), which fixes what this harness reported: danomagnum/gologix#79 (libplctag's tag list now passes), #80 and #81. The adapter gives each tag a Symbol instance, so a tag can be read by the instance the tag list reports. go-ethernet-ip's read of several tags stays a known incompatibility for another reason: it sends a Multiple Service Packet through Unconnected_Send, which gologix answers 0x08.
+- **cpppo 6.1.0** (was 5.8.0). Its Class 3 client starts the sequence count at 1, and OpENer now answers its first request. cpppo 6.1.0 also serves the Logix tag list, which the adapter does not declare yet.
+- Two known incompatibilities are removed; the others with cpppo and gologix were checked against the new sources, and their links moved.
+- Base images: Debian trixie-slim, Go 1.27.5, .NET 10.0 SDK and runtime.
+- The own stack is on go-ethernetip v0.21.0 (#85).
+
+---
+
 ## v0.10.5
 
 **Date:** 2026-12-14

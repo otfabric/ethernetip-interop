@@ -8,12 +8,14 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"math"
 	"net"
 	"os"
 	"os/exec"
 	"os/signal"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -243,11 +245,14 @@ func typed[T numeric](vals []float64, scalar bool) any {
 // fixture's spelling for the tag list, and keeps each tag's type and size:
 // a write of another type is refused, a write of n elements to an array
 // writes elements 0..n-1.
+var _ gologix.Instanceable = (*tagProvider)(nil)
+
 type tagProvider struct {
 	mu    sync.Mutex
 	tags  map[string]any    // lower-case name -> Go value
 	names map[string]string // lower-case name -> fixture's name
 	count map[string]int    // lower-case name -> array elements, 0 for a scalar
+	order []string          // lower-case names; the Symbol instance of order[i] is i+1
 }
 
 func newTagProvider(fx *fixture) *tagProvider {
@@ -259,7 +264,24 @@ func newTagProvider(fx *fixture) *tagProvider {
 		p.names[k] = t.Name
 		p.count[k] = t.Count
 	}
+	p.order = slices.Sorted(maps.Keys(p.tags))
 	return p
+}
+
+// TagInstance and TagByInstance make the provider gologix's Instanceable
+// (since 0.46.0-beta): the tag list reports these Symbol instances, and a
+// request that addresses a tag by its instance is resolved through them.
+// The tags do not change after newTagProvider, nor do their instances.
+func (p *tagProvider) TagInstance(name string) (uint32, bool) {
+	i, ok := slices.BinarySearch(p.order, strings.ToLower(name))
+	return uint32(i) + 1, ok
+}
+
+func (p *tagProvider) TagByInstance(instance uint32) (string, bool) {
+	if instance == 0 || uint64(instance) > uint64(len(p.order)) {
+		return "", false
+	}
+	return p.names[p.order[instance-1]], true
 }
 
 func splitElement(tag string) (string, int, bool) {

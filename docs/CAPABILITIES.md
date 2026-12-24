@@ -20,7 +20,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
   "adapter": "cpppo",
   "adapterVersion": "v0.1.0",
   "protocol": "ethernetip",
-  "upstream": { "name": "cpppo", "version": "5.8.0", "revision": "bce7a505fd5be7ee0af0b20b3c71e43b50047b89",
+  "upstream": { "name": "cpppo", "version": "6.1.0", "revision": "88b20c22c9fed40cc19ef8e8d88534906348f06a",
                 "license": "GPL-3.0", "language": "Python", "independentEngine": true },
   "roles": { "server": true, "client": true },
   "fixtures": ["logix"],
@@ -69,14 +69,14 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 
 | | opener | eipscanner | cpppo | pycomm3 |
 |---|:-:|:-:|:-:|:-:|
-| Upstream | OpENer 2.3-592 (C) | EIPScanner 1.3.0-33 (C++) | cpppo 5.8.0 (Python) | pycomm3 1.2.16 (Python) |
+| Upstream | OpENer 2.3-592 (C) | EIPScanner 1.3.0-33 (C++) | cpppo 6.1.0 (Python) | pycomm3 1.2.16 (Python) |
 | Server (target) | yes | no | yes | no |
 | Client (originator) | no | yes | yes | yes |
 | Fixtures served | `opener-sample` | | `logix` | |
 
 | | libplctag | gologix | pylogix | etherip | eiprs | nodeeip | eeip | lokieip | cbsigma |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Upstream | libplctag 2.7.3 (C) | gologix 0.45.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
+| Upstream | libplctag 2.7.3 (C) | gologix 0.46.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
 | Server (target) | yes (ab_server) | yes | no | no | no | no | no | no | yes |
 | Client (originator) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures` |
@@ -256,8 +256,8 @@ stacks' sources ([research notes](#where-these-come-from)).
   configuration), tags, and assemblies as attributes `@4/<instance>/3`.
   Refuses with exit 4 a fixture with `echoOutputToInput` (cpppo's assemblies
   are plain attributes; nothing copies one to another) and one whose vendor
-  id, device type or product code is above 32767: cpppo (5.2.5 to 5.8.0)
-  declares these Identity attributes as INT ([device.py](https://github.com/pjkundert/cpppo/blob/bce7a505fd5be7ee0af0b20b3c71e43b50047b89/server/enip/device.py#L1458-L1465)), so its
+  id, device type or product code is above 32767: cpppo (5.2.5 to 6.1.0)
+  declares these Identity attributes as INT ([device.py](https://github.com/pjkundert/cpppo/blob/88b20c22c9fed40cc19ef8e8d88534906348f06a/server/enip/device.py#L1720-L1727)), so its
   ListIdentity reply packs them as signed 16-bit integers and is dropped. That rules out the `adapter` fixture (vendor 65535).
 - Tags start at zero in cpppo: the adapter writes the fixture's values
   before it signals readiness.
@@ -265,15 +265,16 @@ stacks' sources ([research notes](#where-these-come-from)).
   (0x08) and the session is closed (`errorsCloseSession`), not with a CIP
   status. An unknown attribute of a known object gives CIP status 0x08.
   Set_Attribute_Single needs exactly the attribute's size.
-- As a target: no Class 1 I/O (cpppo 5.8.0's input-only adapter needs a
+- As a target: no Class 1 I/O (cpppo's input-only adapter needs a
   fixture with an input-only point, and `logix` has none), no
-  Read-Modify-Write, no tag list (0x55), no templates.
+  Read-Modify-Write. cpppo 6.1.0 serves the tag list (0x55) and templates;
+  the adapter does not declare them yet: its list would also have the tags
+  that hold the fixture's assemblies.
 - As a client, Class 3 (`--connected` on `get-attribute`, `set-attribute`
   and `get-attributes-all`) with cpppo's `proxy_connected` to the Message
   Router (`@2/1`, after `--route`). cpppo starts each connection's sequence
-  count at 0 ([client.py](https://github.com/pjkundert/cpppo/blob/bce7a505fd5be7ee0af0b20b3c71e43b50047b89/server/enip/client.py#L2062-L2065)); OpENer takes the first request
-  for a repeat and does not answer it (a known difference).
-- As a client, Class 1 input-only (cpppo 5.8.0's `implicit` scanner with an
+  count at 1; up to 5.8.0 it started at 0, which OpENer took for a repeat.
+- As a client, Class 1 input-only (cpppo's `implicit` scanner, since 5.8.0, with an
   `InputOnly` profile): `io` with `--output-size 0` and `--output` naming the
   heartbeat point, input 1 to 509 octets, RPI 10 ms to 10 s. Anything else
   (`--output-size` above 0, `--output-data`, `--config-data`, `--large`,
@@ -289,7 +290,7 @@ stacks' sources ([research notes](#where-these-come-from)).
   the adapter at byte offsets while the target answers 0x06 (`--type` gives
   the element size), Set_Attribute_Single sent as a typed operation (an
   untyped one would be Write Tag).
-- `print-eds [NAME]` writes the EDS cpppo 5.8.0 generates for a fixture's
+- `print-eds [NAME]` writes the EDS cpppo generates for a fixture's
   input-only connection (`opener-sample` by default, also `adapter`); see
   [CONTAINER_CONTRACT.md](CONTAINER_CONTRACT.md#print-eds).
 - ListIdentity reports the address of the generated configuration (the
@@ -421,8 +422,9 @@ stacks' sources ([research notes](#where-these-come-from)).
   16 octets.
 - Tag list (since 0.45.0-beta): Get_Instance_Attribute_List on the Symbol
   object (0x6B), controller scope only, attributes 1, 2, 3, 5, 6, 7, 8 and
-  10; instance IDs follow the alphabetical order of the names. Not inside a
-  Multiple Service Packet (the reply is left out: libplctag times out).
+  10; instance IDs follow the alphabetical order of the names. A tag can be read and
+  written by that instance, and the list read inside a connected Multiple
+  Service Packet (both since 0.46.0-beta).
   gologix finds the tags of an Unconnected_Send by its route; the adapter
   serves them at `1,<slot>`, at `20 02` and at the empty route (rseip sends
   one). Read Tag finds a

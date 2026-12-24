@@ -92,7 +92,7 @@ def fixture_problem(fx):
             return "identity.%s is missing" % k
     for k in ("vendorId", "deviceType", "productCode"):
         if fx["identity"][k] > 32767:
-            # cpppo (5.2.5 to 5.8.0) packs these UINTs of the ListIdentity reply as signed
+            # cpppo (5.2.5 to 6.1.0) packs these UINTs of the ListIdentity reply as signed
             # 16-bit integers and fails to answer with a larger value.
             return "identity.%s %d: cpppo answers ListIdentity only for values up to 32767" % (k, fx["identity"][k])
     if fx.get("echoOutputToInput"):
@@ -224,7 +224,7 @@ def usage(msg):
 
 
 def run_io(a, doc, timeout):
-    """Class 1 input-only I/O with cpppo's implicit scanner (5.8.0).
+    """Class 1 input-only I/O with cpppo's implicit scanner (since 5.8.0).
 
     cpppo opens input-only connections only: configuration, heartbeat and
     input assembly instances, a heartbeat O->T (no data) and a fixed-size
@@ -428,7 +428,7 @@ EDS_CREATED = (2026, 1, 1)
 
 
 def print_eds(name):
-    """Writes the EDS cpppo 5.8.0 generates for a fixture's input-only point.
+    """Writes the EDS cpppo generates (since 5.8.0) for a fixture's input-only point.
 
     cpppo's generator (cpppo.server.enip.eds) describes one fixed-size
     input-only connection: configuration, heartbeat (the input-only point) and

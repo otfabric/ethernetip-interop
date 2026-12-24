@@ -289,7 +289,7 @@ needs no checkout of this repository and cannot drift from the image.
 ## `print-eds`
 
 cpppo only (contract 1.0, harness v0.10.0). `print-eds [NAME]` writes the
-Electronic Data Sheet that cpppo 5.8.0's generator (`cpppo.server.enip.eds`)
+Electronic Data Sheet that cpppo's generator (`cpppo.server.enip.eds`)
 gives for the fixture's input-only connection, and exits 0. The fixture is
 `opener-sample` by default. The EDS describes:
 

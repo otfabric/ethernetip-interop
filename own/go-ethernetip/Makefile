@@ -23,7 +23,7 @@ export ADAPTER_IMAGE_otfabric = $(IMAGE)
 # committed, in the golang image of its Dockerfile, as the top-level Makefile's
 # test-go and vulncheck do for the Go adapters. scripts/check-versions.sh
 # checks the digest and the govulncheck version against versions.yaml.
-GO_IMAGE ?= $(BASE_REGISTRY)/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+GO_IMAGE ?= $(BASE_REGISTRY)/golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
 GOVULNCHECK_VERSION ?= v1.9.0
 go_run = scripts/retry.sh docker run --rm -v "$(CURDIR):/src" -v ethernetip-interop-gomod:/go/pkg/mod -w /src/own/go-ethernetip \
 	-e GOFLAGS=-mod=readonly -e GOTOOLCHAIN=local $(GO_IMAGE) sh -c '$(1)'

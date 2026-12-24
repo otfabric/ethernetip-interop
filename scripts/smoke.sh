@@ -156,7 +156,7 @@ if [[ "${serves}" == true ]]; then
     if [[ "${code}" == 0 ]]; then ok "SIGTERM: exit 0"; else fail "SIGTERM: exit ${code}"; fi
     if jq -e --arg a "${ADAPTER}" '.event == "stopped" and .adapter == $a' <<<"${last}" >/dev/null 2>&1
     then ok "stopped event"; else fail "last stdout line is not the stopped event: ${last}"; fi
-    if docker logs "${name}" 2>/dev/null | grep -v '^{' | grep -q .; then fail "server stdout has lines that are not JSON"
+    if [[ -n "$(docker logs "${name}" 2>/dev/null | grep -v '^{')" ]]; then fail "server stdout has lines that are not JSON"
     else ok "server stdout is JSON Lines only"; fi
     stop_server "${name}"
 else

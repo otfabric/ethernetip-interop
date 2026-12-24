@@ -15,10 +15,10 @@ third-party protocol stacks into its own code.
 |---------|----------------|----------|:------:|:------:|-------|
 | `opener` | [OpENer](https://github.com/EIPStackGroup/OpENer) master `fb90c99` (v2.3-592) | C | yes ¹ | no | `ghcr.io/otfabric/ethernetip-interop-opener` |
 | `eipscanner` | [EIPScanner](https://github.com/nimbuscontrols/EIPScanner) master `12c89a5` (1.3.0-33) | C++ | no | yes | `ghcr.io/otfabric/ethernetip-interop-eipscanner` |
-| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) 5.8.0 | Python | yes ² | yes | `ghcr.io/otfabric/ethernetip-interop-cpppo` |
+| `cpppo` | [cpppo](https://github.com/pjkundert/cpppo) 6.1.0 | Python | yes ² | yes | `ghcr.io/otfabric/ethernetip-interop-cpppo` |
 | `pycomm3` | [pycomm3](https://github.com/ottowayi/pycomm3) 1.2.16 | Python | no | yes | `ghcr.io/otfabric/ethernetip-interop-pycomm3` |
 | `libplctag` | [libplctag](https://github.com/libplctag/libplctag) 2.7.3 | C | yes ³ | yes | `ghcr.io/otfabric/ethernetip-interop-libplctag` |
-| `gologix` | [gologix](https://github.com/danomagnum/gologix) 0.45.0-beta | Go | yes ⁴ | yes | `ghcr.io/otfabric/ethernetip-interop-gologix` |
+| `gologix` | [gologix](https://github.com/danomagnum/gologix) 0.46.0-beta | Go | yes ⁴ | yes | `ghcr.io/otfabric/ethernetip-interop-gologix` |
 | `pylogix` | [pylogix](https://github.com/dmroeder/pylogix) 1.1.8 | Python | no | yes | `ghcr.io/otfabric/ethernetip-interop-pylogix` |
 | `etherip` | [etherip](https://github.com/ornl-epics/etherip) main `ce0688a` (V1.0-67) | Java | no | yes | `ghcr.io/otfabric/ethernetip-interop-etherip` |
 | `eiprs` | [eip-rs (rseip)](https://github.com/Joylei/eip-rs) main `16e2236` (0.3.1-2) | Rust | no | yes | `ghcr.io/otfabric/ethernetip-interop-eiprs` |
