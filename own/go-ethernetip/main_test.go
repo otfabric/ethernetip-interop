@@ -226,9 +226,16 @@ func TestLoopback(t *testing.T) {
 	// Bits starts as i, so only element 0 is false; Bits[33] is bit 1 of
 	// the second DWORD.
 	word := func() any { return do("read-tag", "--tag", "Bits", "--count", "2")["values"] }
+	for tag, want := range map[string]any{"Bits[0]": false, "Bits[33]": true} {
+		check(tag, do("read-tag", "--tag", tag)["values"], []any{want})
+	}
+	check("beyond a BOOL array", do("read-tag", "--tag", "Bits[64]")["status"], 0xFF)
+	check("beyond another array", do("read-tag", "--tag", "Samples[5000]")["status"], 0xFF)
 	before := word()
 	do("write-tag", "--tag", "Bits[33]", "--type", "BOOL", "--values", "0")
 	after := word()
+	check("cleared element", do("read-tag", "--tag", "Bits[33]")["values"], []any{false})
+	check("its neighbour", do("read-tag", "--tag", "Bits[34]")["values"], []any{true})
 	do("write-tag", "--tag", "Bits[33]", "--type", "BOOL", "--values", "1")
 	if a, b := fmt.Sprint(before), fmt.Sprint(after); a == b || fmt.Sprint(word()) != a {
 		t.Errorf("BOOL array element: %s, cleared %s, set %v", a, b, word())

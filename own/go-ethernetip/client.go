@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"flag"
@@ -314,6 +315,26 @@ func writeTag(ctx context.Context, lc *logix.Client, tag string, p *prepared) er
 	return lc.Write(ctx, tag, p.value)
 }
 
+// readTag reads a tag. One element of a BOOL array is bit N%32 of DWORD N/32,
+// as writeTag writes it: on the wire the index counts DWORDs, so element N
+// itself is another DWORD, or beyond the end.
+func readTag(ctx context.Context, lc *logix.Client, tag string, count int) (cip.DataType, []any, error) {
+	v, err := lc.Read(ctx, tag, count)
+	if m := elementName.FindStringSubmatch(tag); m != nil && count == 1 {
+		_, refused := cipError(err)
+		if n, aerr := strconv.Atoi(m[2]); aerr == nil && (refused || err == nil && v.Type == cip.TypeDWORD) {
+			w, werr := lc.Read(ctx, fmt.Sprintf("%s[%d]", m[1], n/32), 1)
+			if werr == nil && w.Type == cip.TypeDWORD && len(w.Data) == 4 {
+				return cip.TypeBOOL, []any{binary.LittleEndian.Uint32(w.Data)>>(n%32)&1 == 1}, nil
+			}
+		}
+	}
+	if err != nil {
+		return 0, nil, err
+	}
+	return v.Type, valuesOf(v), nil
+}
+
 func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res result, timeout time.Duration) int {
 	addr := net.JoinHostPort(c.host, strconv.Itoa(c.port))
 	if op == "list-identity" && c.transport == "udp" {
@@ -413,7 +434,7 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 		return ioOp(ctx, cl, res, p.io, time.Duration(c.dur)*time.Millisecond)
 	case "read-tag":
 		lc := logix.NewClient(d, logix.WithMaxData(maxData(c.connected, c.large)))
-		v, err := lc.Read(ctx, c.tag, c.count)
+		typ, vals, err := readTag(ctx, lc, c.tag, c.count)
 		if err != nil {
 			ce, isCIP := cipError(err)
 			if !isCIP {
@@ -422,7 +443,7 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 			res["status"], res["values"] = int(ce.Status), []any{}
 			break
 		}
-		res["status"], res["type"], res["values"] = 0, v.Type.String(), valuesOf(v)
+		res["status"], res["type"], res["values"] = 0, typ.String(), vals
 	case "read-tags":
 		// In sequence, one Read Tag each, as cpppo's adapter does: a target
 		// that serves Multiple Service Packets only over Class 3 still
