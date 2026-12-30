@@ -87,7 +87,8 @@ and record the change in this file and in `RELEASE.md`.
 cpppo, libplctag, gologix, cbsigma) with its first fixture on a private
 Docker network and runs every client image against it, case by case; a case
 that names another fixture in `tests/cases.tsv` (`tag-list-structures`:
-`logix-structures`) runs against a second container of each server that
+`logix-structures`; `logix-bool`, `logix-member*`, `logix-program-*`,
+`logix-read-only` and `logix-unknown-tag`: `logix-engineering`) runs against a second container of each server that
 serves it, and is n/a for the others. A case runs when the client has the
 operation and both sides declare the features it needs; otherwise it is n/a,
 with the reason in `summary.tsv`. Expected values come from the server's
@@ -109,14 +110,17 @@ outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
 declare it), not-tested (the fixture lacks what the case needs). A run with no
 pass fails.
 
-Run of 2026-12-24 on linux/arm64, the thirteen references at the pins of
-v0.10.6 (cpppo 6.1.0, gologix 0.46.0-beta; images built from this
-repository, tag `dev`): **402 cases passed, 0 failed, 45 known
-incompatibilities, 814 n/a (811 unsupported, 3 not tested).** The two new
-passes are cpppo's Class 3 against OpENer and libplctag's tag list against
-gologix. `make smoke`: every adapter, none
-failed. The own image (`ethernetip-interop-otfabric`) is not part of this
-run and its pairings are not in the tables. Its run of 2026-12-24 (the Own
+Run of 2026-12-30 on linux/arm64, the thirteen references at the pins of
+v0.11.0 (those of v0.10.6; images built from this repository, tag `dev`), one
+part per server (`ONLY_SERVERS`): **471 cases passed, 0 failed, 60 known
+incompatibilities, 1209 n/a.** The run of v0.10.6 (2026-12-24) had 402
+passed, 45 known and 814 n/a. New are the eight cases of v0.11.0, and the
+cases against cpppo of the clients that need its tag list. `make smoke`: every
+adapter, none failed. With the own image built from go-ethernetip v0.21.0 as a
+fourteenth stack, the same run had 301 passed, 0 failed, 10 known and 211
+n/a for its pairings, among them all eight new cases with itself.
+
+The own image (`ethernetip-interop-otfabric`) is not in the tables. Its run of 2026-12-24 (the Own
 stack workflow, run 51577740394) built go-ethernetip v0.21.0 (commit
 cb97f81) and tested it with the thirteen references of harness v0.10.5,
 on linux/amd64 and linux/arm64 with the same result: **612 passed, 0
@@ -165,6 +169,14 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix tag list | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix bit write (Read-Modify-Write) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix Read Tag (BOOL) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of a nested structure | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of an array element | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, read | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, write | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix write to a read-only tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix read of an unknown tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server cpppo
 
@@ -185,12 +197,20 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Class 1 I/O, input only | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Forward_Open refusal (connection size) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Class 1 I/O, configuration data | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Logix Read Tag (atomic types) | n/a | pass | n/a | known | pass | pass | known | pass | pass | n/a | n/a | pass |
-| Logix Read Tag Fragmented | n/a | pass | n/a | known | n/a | pass | n/a | pass | n/a | n/a | n/a | pass |
-| Logix Write Tag | n/a | pass | n/a | known | pass | pass | pass | pass | pass | n/a | n/a | pass |
+| Logix Read Tag (atomic types) | n/a | pass | pass | known | pass | pass | known | pass | pass | n/a | known | pass |
+| Logix Read Tag Fragmented | n/a | pass | known | known | n/a | pass | n/a | pass | n/a | n/a | n/a | pass |
+| Logix Write Tag | n/a | pass | pass | known | pass | pass | pass | pass | pass | n/a | n/a | pass |
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | pass |
-| Logix tag list | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix tag list | n/a | n/a | pass | known | known | pass | n/a | pass | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix bit write (Read-Modify-Write) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix Read Tag (BOOL) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of a nested structure | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of an array element | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, read | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, write | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix write to a read-only tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix read of an unknown tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server libplctag
 
@@ -217,6 +237,14 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | pass |
 | Logix tag list | n/a | n/a | known | pass | pass | pass | n/a | pass | pass | n/a | pass | known |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix bit write (Read-Modify-Write) | n/a | n/a | known | pass | n/a | pass | n/a | pass | pass | n/a | n/a | n/a |
+| Logix Read Tag (BOOL) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of a nested structure | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of an array element | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, read | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, write | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix write to a read-only tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix read of an unknown tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server gologix
 
@@ -243,6 +271,14 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | Logix tag list | n/a | n/a | pass | pass | pass | pass | n/a | pass | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix bit write (Read-Modify-Write) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix Read Tag (BOOL) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of a nested structure | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix member of an array element | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, read | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix program tag, write | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix write to a read-only tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix read of an unknown tag refused | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 #### Server cbsigma
 
@@ -269,6 +305,14 @@ it, because the own server's first fixture (`logix`) has no input-only point.
 | Logix Write Tag Fragmented (a whole array) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | pass |
 | Logix tag list | n/a | n/a | pass | pass | pass | pass | n/a | pass | pass | n/a | pass | pass |
 | Logix tag list with structures (templates) | n/a | n/a | pass | pass | pass | known | n/a | known | pass | n/a | known | pass |
+| Logix bit write (Read-Modify-Write) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Logix Read Tag (BOOL) | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | pass | pass |
+| Logix member of a nested structure | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | pass | pass |
+| Logix member of an array element | n/a | known | known | known | known | known | known | known | known | n/a | known | known |
+| Logix program tag, read | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | pass | pass |
+| Logix program tag, write | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | n/a | pass |
+| Logix write to a read-only tag refused | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | n/a | pass |
+| Logix read of an unknown tag refused | n/a | pass | pass | pass | pass | pass | pass | pass | pass | n/a | pass | pass |
 
 What the cases check: the identity, the name (`@1/1/7`) and the start of
 Get_Attributes_All against the fixture; Set_Attribute_Single on the output
@@ -281,10 +325,21 @@ set-attribute did not leave there), Forward_Close status 0, and a Forward_Open
 with a wrong size refused; for Logix the values of every scalar tag but the
 BOOL, all 300 elements of `Samples`, `Speeds` after writing three elements,
 and all of `Samples` written, read back and restored
-(`logix-write-fragmented`); the tag list's length (`tag-list`), and on
+(`logix-write-fragmented`); a bit of a DINT set and cleared with
+Read-Modify-Write, the DINT read after each (`logix-bit-write`); the names of
+the tag list (`tag-list`; a server may add a tag `Assembly<instance>` for an
+assembly of the fixture), and on
 `logix-structures` every tag's name, the dimensions of all but the BOOL array
 and each structure tag's type named after its template
-(`tag-list-structures`).
+(`tag-list-structures`). On `logix-engineering`: a BOOL; members of a nested
+structure, by name; members of an array element, with and without an index of
+their own; tags of two programs that have one name; a write to one of them,
+which the other must not show; a write to a read-only tag, which must be
+refused and leave the value; and a non-zero status for an unknown tag. The
+status of a refusal is noted, not compared: the servers and 1756-PM020 do not
+settle it. Not covered: the value of a structure read as a whole (the clients
+report it in different shapes), aliases (no reference server has them) and
+arrays of more than one dimension.
 
 So, by feature, verified between at least two independent stacks: ListIdentity
 over TCP and UDP, ListServices, Get_Attribute_Single, Set_Attribute_Single,
@@ -299,13 +354,13 @@ but its case is a known difference for want of a Forward_Close), Logix tag servi
 (against cpppo, ab_server, gologix and cbsigma, Read Tag Fragmented included;
 Write Tag Fragmented of a whole array: rseip → cpppo and ab_server, cbsigma →
 cpppo and ab_server), the tag list (libplctag, gologix, pylogix, eip-rs,
-node-ethernet-ip and go-ethernet-ip (loki-os) → ab_server 2.7.3), and the tag
+node-ethernet-ip and go-ethernet-ip (loki-os) → ab_server 2.7.3; pycomm3,
+pylogix, eip-rs, node-ethernet-ip, go-ethernet-ip and cbsigma → cpppo), and the tag
 list with templates (pycomm3, libplctag, gologix and
 node-ethernet-ip → cbsigma's `logix-structures`, the
 structures named after their templates). pycomm3's Logix driver, which opens
-with the tag list, runs against cbsigma, the one reference serving a usable
-one; cpppo has none, gologix's reply carries only names and types, and
-pycomm3 stops on ab_server, which has no Program Name object (class 0x64).
+with the tag list, runs against cbsigma and cpppo; gologix's reply carries
+only names and types, and pycomm3 stops on ab_server, which has no Program Name object (class 0x64).
 
 ## Findings
 
@@ -346,6 +401,15 @@ as not yet done): the `cbsigma ->` I/O cases stay known differences.
 | [cB-Sigma/enip#6](https://github.com/cB-Sigma/enip/issues/6) | [#23](https://github.com/otfabric/ethernetip-interop/issues/23) | ListIdentity reports 0.0.0.0 and port 44818 as the socket address (pylogix drops it) |
 | [cB-Sigma/enip#7](https://github.com/cB-Sigma/enip/issues/7) | [#24](https://github.com/otfabric/ethernetip-interop/issues/24) | Read Template at the end of a definition answers success with no data; pylogix loops (also pylogix's fault) |
 | [cB-Sigma/enip#8](https://github.com/cB-Sigma/enip/issues/8) | [#27](https://github.com/otfabric/ethernetip-interop/issues/27) | The Class 1 inactivity timer is reset only by a new O->T CIP sequence count; an originator repeating it for unchanged data (go-ethernetip) is dropped after a few packets |
+
+### cB-Sigma enip v0.2.1
+
+Found with the `logix-engineering` fixture (v0.11.0), with every client that
+reads such a tag, enip's own included; not reported upstream yet. enip keeps
+one element index for a whole path and applies it to the last member
+([browse.go](https://github.com/cB-Sigma/enip/blob/49d9fb246a82c8d3cd2d54e31a93b9b12ed642ef/server/browse.go#L436-L488)):
+`Axes[1].Cycles` is refused (0xFF / 0x2105), and `Axes[1].Samples[2]` is
+answered with success from `Axes[0].Samples[2]`, a write included.
 
 ### gologix
 

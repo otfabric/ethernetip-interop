@@ -23,7 +23,9 @@
 # consumer's test code.
 #
 # Environment: REGISTRY, VERSION (image tag, default dev), VERBOSE=1,
-#              REPORT_DIR (default reports).
+#              REPORT_DIR (default reports), ONLY_SERVERS (the servers to run
+#              against, default all of the adapters: parts of a run can go in
+#              parallel, each with its own REPORT_DIR).
 
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -39,7 +41,7 @@ rm -rf "${OUT}" && mkdir -p "${OUT}"
 SUMMARY="${OUT}/summary.tsv"
 printf 'client\tserver\tcase\tfeature\toutcome\tnote\n' > "${SUMMARY}"
 trap 'results_abort; cleanup' EXIT
-results_open interop "${OUT}" "VERSION=${VERSION} scripts/interop.sh ${ADAPTERS[*]}"
+results_open interop "${OUT}" "${ONLY_SERVERS:+ONLY_SERVERS='${ONLY_SERVERS}' }VERSION=${VERSION} scripts/interop.sh ${ADAPTERS[*]}"
 network_up
 
 declare -A CAPS UPSTREAM
@@ -49,7 +51,8 @@ for a in "${ADAPTERS[@]}"; do
     [[ -n "${CAPS[$a]}" ]] || { log "no capability document from $(image_of "$a")"; exit 2; }
     UPSTREAM[$a]=$(jq -r '.upstream.version' <<<"${CAPS[$a]}")
     implementation "$a" <(printf '%s\n' "${CAPS[$a]}")
-    jq -e '.roles.server' <<<"${CAPS[$a]}" >/dev/null && SERVERS+=("$a")
+    [[ -n "${ONLY_SERVERS:-}" && " ${ONLY_SERVERS} " != *" $a "* ]] ||
+        { jq -e '.roles.server' <<<"${CAPS[$a]}" >/dev/null && SERVERS+=("$a"); }
     jq -e '.roles.client' <<<"${CAPS[$a]}" >/dev/null && CLIENTS+=("$a")
 done
 log "servers: ${SERVERS[*]:-none}; clients: ${CLIENTS[*]:-none}"
@@ -311,8 +314,79 @@ run_case() {
                 == [if $t.count == null then [] else [$t.count] end]] | all)
             and ([$fx.tags[] | select(.type | IN($tn[])) | . as $t | [$d.tags[] | select(.name == $t.name) | .type] == [$t.type]] | all)' ;;
     tag-list)
+        # Every tag of the fixture once, by name, and no other: a server may
+        # hold an assembly's data as a tag Assembly<instance> (cpppo).
         op tag-list
-        expect ".ok and (.tags | length) == (\$fx.tags | length)" ;;
+        expect '([$fx.assemblies[] | "assembly\(.instance)"]) as $asm | .ok
+            and ([.tags[].name | ascii_downcase | select(IN($asm[]) | not)] | sort) == ([$fx.tags[].name | ascii_downcase] | sort)' ;;
+    logix-bit-write)
+        # A bit that is 0 in the fixture's DINT: set, then cleared again.
+        local tag name bit v
+        tag=$(jq -c '[.tags[] | select(.type == "DINT" and (.count // 1) == 1 and .values[0] >= 0)][0]' <<<"${FX}")
+        [[ "${tag}" != null ]] || { NOTE="the fixture has no DINT tag"; return 2; }
+        name=$(jq -r '.name' <<<"${tag}"); v=$(jq -r '.values[0]' <<<"${tag}")
+        for ((bit = 0; (v >> bit) & 1; bit++)); do :; done
+        op write-tag --tag "${name}.${bit}" --type BOOL --values 1
+        expect '.ok and .status == 0' || return 1
+        op read-tag --tag "${name}"
+        expect ".status == 0 and .values == [$((v | (1 << bit)))]" || return 1
+        op write-tag --tag "${name}.${bit}" --type BOOL --values 0
+        expect '.ok and .status == 0' || return 1
+        op read-tag --tag "${name}"
+        expect ".status == 0 and .values == [${v}]" ;;
+    logix-bool)
+        # As a number or as a boolean: the clients differ.
+        op read-tag --tag Running
+        expect '.status == 0 and (.values == [1] or .values == [true])' ;;
+    logix-member)
+        op read-tag --tag Press.Cycles
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Cycles]' || return 1
+        op read-tag --tag Press.Travel.High
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Travel.High]' || return 1
+        op read-tag --tag Press.Travel.Enabled
+        expect '.status == 0 and (.values == [1] or .values == [true])' || return 1
+        op read-tag --tag 'Press.Samples[1]'
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Samples[1]]' ;;
+    logix-member-of-element)
+        op read-tag --tag 'Axes[1].Cycles'
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Cycles]' || return 1
+        op read-tag --tag 'Press.Zones[1].Low'
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Zones[1].Low]' || return 1
+        op read-tag --tag 'Axes[1].Samples[2]'
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Samples[2]]' ;;
+    logix-program-read)
+        # Two programs with a tag of one name, and a member in a program.
+        local t
+        for t in Program:Main.Step Program:Aux.Step; do
+            op read-tag --tag "${t}"
+            expect ".status == 0 and .values == [\$fx.tags[] | select(.name == \"${t}\") | .values[0]]" || return 1
+        done
+        op read-tag --tag Program:Main.Drive.Travel.Low
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Program:Main.Drive") | .fields[0].Travel.Low]' ;;
+    logix-program-write)
+        # The tag of the same name in the other program keeps its value.
+        local v
+        v=$(jq -r '.tags[] | select(.name == "Program:Main.Step") | .values[0]' <<<"${FX}")
+        op write-tag --tag Program:Main.Step --type DINT --values "$((v + 16#${pat}))"
+        expect '.ok and .status == 0' || return 1
+        op read-tag --tag Program:Main.Step
+        expect ".status == 0 and .values == [$((v + 16#${pat}))]" || return 1
+        op read-tag --tag Program:Aux.Step
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Program:Aux.Step") | .values[0]]' || return 1
+        op write-tag --tag Program:Main.Step --type DINT --values "${v}"
+        expect '.ok and .status == 0' ;;
+    logix-read-only)
+        op write-tag --tag Recipe --type DINT --values 99
+        expect '.ok and .status != 0' || return 1
+        local st
+        st=$(jq -r '.status' <<<"${DOC}")
+        op read-tag --tag Recipe
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Recipe") | .values[0]]' || return 1
+        NOTE="status ${st}" ;;
+    logix-unknown-tag)
+        op read-tag --tag Absent
+        expect '.ok and .status != 0 and ((.values // []) | map(select(. != null)) == [])' || return 1
+        NOTE="status $(jq -r '.status' <<<"${DOC}")" ;;
     *) NOTE="unknown case ${id}"; return 1 ;;
     esac
 }

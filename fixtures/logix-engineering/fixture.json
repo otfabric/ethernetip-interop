@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "name": "logix-engineering",
+  "description": "A Logix-style controller with nested user-defined types that a client may access as a whole (no predefined member), tags of two programs and a tag that is read only for clients. Served by the implementation under test and by cB-Sigma's enip; read and written by the Logix-capable originators.",
+  "identity": {
+    "vendorId": 1,
+    "deviceType": 14,
+    "productCode": 54,
+    "revision": "20.11",
+    "serialNumber": 2882400003,
+    "productName": "1756-L61/B LOGIX5561"
+  },
+  "assemblies": [],
+  "echoOutputToInput": false,
+  "slot": 0,
+  "templates": [
+    {
+      "name": "Limits",
+      "id": 258,
+      "handle": 28721,
+      "size": 12,
+      "members": [
+        {"name": "ZZZZZZZZZZLimits0", "type": "SINT", "offset": 0},
+        {"name": "Enabled", "type": "BOOL", "bit": 0, "offset": 0},
+        {"name": "Tripped", "type": "BOOL", "bit": 1, "offset": 0},
+        {"name": "High", "type": "REAL", "offset": 4},
+        {"name": "Low", "type": "REAL", "offset": 8}
+      ]
+    },
+    {
+      "name": "Axis",
+      "id": 259,
+      "handle": 41234,
+      "size": 56,
+      "members": [
+        {"name": "Position", "type": "REAL", "offset": 0},
+        {"name": "Cycles", "type": "DINT", "offset": 4},
+        {"name": "Samples", "type": "INT", "count": 3, "offset": 8},
+        {"name": "Mode", "type": "SINT", "offset": 14},
+        {"name": "Travel", "type": "Limits", "offset": 16},
+        {"name": "Zones", "type": "Limits", "count": 2, "offset": 28},
+        {"name": "Station", "type": "INT", "offset": 52}
+      ]
+    }
+  ],
+  "tags": [
+    {"name": "Running", "type": "BOOL", "values": [1]},
+    {"name": "Batch", "type": "DINT", "values": [4711]},
+    {"name": "Recipe", "type": "DINT", "values": [12], "access": "read-only"},
+    {
+      "name": "Press",
+      "type": "Axis",
+      "fields": [
+        {
+          "Position": 12.5,
+          "Cycles": -3,
+          "Samples": [100, -200, 300],
+          "Mode": -1,
+          "Travel": {"Enabled": 1, "Tripped": 0, "High": 100.5, "Low": -100.5},
+          "Zones": [
+            {"Enabled": 1, "Tripped": 1, "High": 10, "Low": 0},
+            {"Enabled": 0, "Tripped": 1, "High": 20, "Low": 10.25}
+          ],
+          "Station": 7
+        }
+      ]
+    },
+    {
+      "name": "Axes",
+      "type": "Axis",
+      "count": 2,
+      "fields": [
+        {
+          "Position": 1.5,
+          "Cycles": 10,
+          "Samples": [1, 2, 3],
+          "Mode": 1,
+          "Travel": {"Enabled": 1, "Tripped": 0, "High": 101.5, "Low": -99.5},
+          "Zones": [
+            {"Enabled": 1, "Tripped": 1, "High": 11, "Low": 1},
+            {"Enabled": 0, "Tripped": 1, "High": 21, "Low": 11.25}
+          ],
+          "Station": 1
+        },
+        {
+          "Position": -2.25,
+          "Cycles": 20,
+          "Samples": [4, 5, 6],
+          "Mode": 2,
+          "Travel": {"Enabled": 1, "Tripped": 0, "High": 102.5, "Low": -98.5},
+          "Zones": [
+            {"Enabled": 1, "Tripped": 1, "High": 12, "Low": 2},
+            {"Enabled": 0, "Tripped": 1, "High": 22, "Low": 12.25}
+          ],
+          "Station": 2
+        }
+      ]
+    },
+    {"name": "Program:Main.Step", "type": "DINT", "values": [30]},
+    {
+      "name": "Program:Main.Drive",
+      "type": "Axis",
+      "fields": [
+        {
+          "Position": 0.5,
+          "Cycles": 99,
+          "Samples": [7, 8, 9],
+          "Mode": 3,
+          "Travel": {"Enabled": 1, "Tripped": 0, "High": 103.5, "Low": -97.5},
+          "Zones": [
+            {"Enabled": 1, "Tripped": 1, "High": 13, "Low": 3},
+            {"Enabled": 0, "Tripped": 1, "High": 23, "Low": 13.25}
+          ],
+          "Station": 3
+        }
+      ]
+    },
+    {"name": "Program:Aux.Step", "type": "DINT", "values": [-40]}
+  ]
+}

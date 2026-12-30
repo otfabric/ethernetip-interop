@@ -33,3 +33,11 @@ logix-write	Logix Write Tag	write-tag read-tag	logixTags	logix
 logix-write-fragmented	Logix Write Tag Fragmented (a whole array)	write-tag read-tag	logixTags writeTagFragmented readTagFragmented	logix writeTagFragmented readTagFragmented
 tag-list	Logix tag list	tag-list	tagList	tagList
 tag-list-structures	Logix tag list with structures (templates)	tag-list	tagList	tagList templates	logix-structures
+logix-bit-write	Logix bit write (Read-Modify-Write)	write-tag read-tag	logixTags readModifyWrite	logix readModifyWrite
+logix-bool	Logix Read Tag (BOOL)	read-tag	logixTags	logix	logix-engineering
+logix-member	Logix member of a nested structure	read-tag	logixTags	logix	logix-engineering
+logix-member-of-element	Logix member of an array element	read-tag	logixTags	logix	logix-engineering
+logix-program-read	Logix program tag, read	read-tag	logixTags	logix	logix-engineering
+logix-program-write	Logix program tag, write	write-tag read-tag	logixTags	logix	logix-engineering
+logix-read-only	Logix write to a read-only tag refused	write-tag read-tag	logixTags	logix	logix-engineering
+logix-unknown-tag	Logix read of an unknown tag refused	read-tag	logixTags	logix	logix-engineering

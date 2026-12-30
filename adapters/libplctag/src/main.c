@@ -1421,7 +1421,7 @@ static int version(void) {
 	const char *uv = getenv("ETHERNETIP_INTEROP_UPSTREAM_VERSION");
 	const char *ur = getenv("ETHERNETIP_INTEROP_UPSTREAM_REVISION");
 	printf("{\"adapter\":\"%s\",\"adapterVersion\":\"%s\",\"upstream\":\"libplctag\",\"upstreamVersion\":\"%s\","
-	       "\"upstreamRevision\":\"%s\",\"contract\":\"1.0\"}\n",
+	       "\"upstreamRevision\":\"%s\",\"contract\":\"1.1\"}\n",
 	       ADAPTER, v && *v ? v : "dev", uv ? uv : "", ur ? ur : "");
 	return 0;
 }

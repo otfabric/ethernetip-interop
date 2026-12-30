@@ -79,7 +79,7 @@ func run(args []string) int {
 	case "version":
 		emit(map[string]any{
 			"adapter": adapterName, "adapterVersion": adapterVersion, "upstream": "go-ethernet-ip",
-			"upstreamVersion": upstreamVersion, "upstreamRevision": upstreamRevision, "contract": "1.0",
+			"upstreamVersion": upstreamVersion, "upstreamRevision": upstreamRevision, "contract": "1.1",
 		})
 		return 0
 	}

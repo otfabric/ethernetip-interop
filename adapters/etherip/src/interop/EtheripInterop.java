@@ -150,7 +150,7 @@ public final class EtheripInterop
             v.put("upstream", "etherip");
             v.put("upstreamVersion", env("ETHERNETIP_INTEROP_UPSTREAM_VERSION", "unknown"));
             v.put("upstreamRevision", env("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""));
-            v.put("contract", "1.0");
+            v.put("contract", "1.1");
             emit(v);
             return 0;
         }

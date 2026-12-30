@@ -12,7 +12,7 @@ The tests need no hardware. Every adapter runs in its own container, and the sta
 | `make lint` | shellcheck of the scripts and the OpENer entrypoint |
 | `make test-go`, `make vulncheck` | gofmt, vet, race tests and govulncheck of the Go adapters, with the Go of their images |
 | `make image-<adapter> smoke-<adapter>` | Builds one image and checks it against the [container contract](docs/CONTAINER_CONTRACT.md) |
-| `make interop` | The cross-stack self-test: every client against every server, case by case (`tests/cases.tsv`); documents and `summary.md` / `summary.tsv` in `reports/interop/` |
+| `make interop` | The cross-stack self-test: every client against every server, case by case (`tests/cases.tsv`); documents and `summary.md` / `summary.tsv` in `reports/interop/`. `ONLY_SERVERS="cbsigma"` with a `REPORT_DIR` of its own runs one server's part, so that the parts can go side by side |
 | `make candidate-<adapter> CANDIDATE_VERSION=… CANDIDATE_SHA=…` | The same self-test with one adapter built on another upstream than its pin |
 | `make ci` | validate, lint, test-go, vulncheck, every image, smoke and interop: what CI runs, locally |
 
