@@ -44,7 +44,7 @@ and `docker run --rm <image> version` prints the versions.
 | Licence | MIT; every module's licence is in the image under `/licenses` |
 | Adapter name | `otfabric` (the name in documents, as the schema allows) |
 | Roles | server (target) and client (originator) |
-| Fixtures served | `logix` (the default), `adapter`, `logix-structures` |
+| Fixtures served | `logix` (the default), `adapter`, `logix-structures`, `logix-engineering` |
 | Language | Go |
 | Protocol engine | OT Fabric's own |
 
@@ -106,7 +106,6 @@ Declared `false`, so that a test skips them:
 
 | Feature | Role | Why |
 |---------|------|-----|
-| `readModifyWrite` | client | go-ethernetip has Read-Modify-Write (`logix.Client.WriteBit`), but the contract's `write-tag --type BOOL` on a bit of an integer or of a BOOL array is not mapped to it by this adapter |
 | `templates` | client | go-ethernetip reads templates and decodes structures, but the contract's `write-tag --type STRING`/`JSON` and structure reads are not mapped to it by this adapter |
 | `errorsCloseSession` | server | go-ethernetip answers errors with a CIP status and keeps the session |
 

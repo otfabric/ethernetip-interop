@@ -29,7 +29,9 @@ const testFixture = `{
     {"name": "Ratio", "type": "LREAL", "values": [0.125]},
     {"name": "Running", "type": "BOOL", "values": [1]},
     {"name": "Bits", "type": "BOOL", "count": 40, "pattern": {"multiplier": 1, "offset": 0}},
-    {"name": "Samples", "type": "DINT", "count": 300, "pattern": {"multiplier": 7, "offset": -1000}}
+    {"name": "Samples", "type": "DINT", "count": 300, "pattern": {"multiplier": 7, "offset": -1000}},
+    {"name": "Recipe", "type": "DINT", "values": [12], "access": "read-only"},
+    {"name": "Program:Main.Step", "type": "DINT", "values": [30]}
   ]
 }`
 
@@ -133,6 +135,7 @@ func TestFixtures(t *testing.T) {
 		strings.Replace(testFixture, `"20.11"`, `"300.1"`, 1),
 		strings.Replace(testFixture, `"kind": "input"`, `"kind": "frob"`, 1),
 		strings.Replace(testFixture, `"type": "DINT", "values"`, `"type": "FROB", "values"`, 1),
+		strings.Replace(testFixture, `"access": "read-only"`, `"access": "none"`, 1),
 	} {
 		f, err := loadFixture(write("x.json", body))
 		if err != nil {
@@ -212,7 +215,29 @@ func TestLoopback(t *testing.T) {
 	do("write-tag", "--tag", "Samples", "--type", "DINT", "--values", "5,6,7")
 	check("write-tag", do("read-tag", "--tag", "Samples", "--count", "4")["values"], []any{5, 6, 7, 3*7 - 1000})
 	check("unknown tag", do("read-tag", "--tag", "NoSuchTag")["status"] != 0, true)
-	check("tag-list", len(do("tag-list")["tags"].([]any)), 5)
+	check("write to a read-only tag", do("write-tag", "--tag", "Recipe", "--type", "DINT", "--values", "99")["status"], 0x0F)
+	check("read-only tag", do("read-tag", "--tag", "Recipe")["values"], []any{12})
+	do("write-tag", "--tag", "Program:Main.Step", "--type", "DINT", "--values", "31")
+	check("program tag", do("read-tag", "--tag", "Program:Main.Step")["values"], []any{31})
+	do("write-tag", "--tag", "Counter.0", "--type", "BOOL", "--values", "1")
+	check("bit set", do("read-tag", "--tag", "Counter")["values"], []any{43})
+	do("write-tag", "--tag", "Counter.0", "--type", "BOOL", "--values", "0")
+	check("bit cleared", do("read-tag", "--tag", "Counter")["values"], []any{42})
+	// Bits starts as i, so only element 0 is false; Bits[33] is bit 1 of
+	// the second DWORD.
+	word := func() any { return do("read-tag", "--tag", "Bits", "--count", "2")["values"] }
+	before := word()
+	do("write-tag", "--tag", "Bits[33]", "--type", "BOOL", "--values", "0")
+	after := word()
+	do("write-tag", "--tag", "Bits[33]", "--type", "BOOL", "--values", "1")
+	if a, b := fmt.Sprint(before), fmt.Sprint(after); a == b || fmt.Sprint(word()) != a {
+		t.Errorf("BOOL array element: %s, cleared %s, set %v", a, b, word())
+	}
+	do("write-tag", "--tag", "Running", "--type", "BOOL", "--values", "0")
+	check("BOOL tag", do("read-tag", "--tag", "Running")["values"], []any{false})
+	check("bit of an unknown tag", do("write-tag", "--tag", "NoSuchTag.1", "--type", "BOOL", "--values", "1")["status"] != 0, true)
+	// The controller's tags, and the entry of the program.
+	check("tag-list", len(do("tag-list")["tags"].([]any)), 7)
 }
 
 func TestUnreachable(t *testing.T) {

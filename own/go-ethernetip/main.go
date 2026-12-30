@@ -27,7 +27,7 @@ import (
 const (
 	adapterName   = "otfabric"
 	schemaVersion = "1.0"
-	contract      = "1.0"
+	contract      = "1.1"
 	fixtureRoot   = "/fixtures"
 	readyDefault  = "/run/ethernetip-interop/ready"
 )
@@ -140,7 +140,7 @@ var clientOperations = []string{
 // serverFixtures are the fixtures "server" serves, the default first: the
 // Logix controller, so that the cross-stack self-test exercises the tag
 // services as well as the CIP objects and Class 1 I/O.
-var serverFixtures = []string{"logix", "adapter", "logix-structures"}
+var serverFixtures = []string{"logix", "adapter", "logix-structures", "logix-engineering"}
 
 func capabilities() map[string]any {
 	return map[string]any{
@@ -173,12 +173,11 @@ func capabilities() map[string]any {
 			"logixTags":          true,
 			"readTagFragmented":  true,
 			"writeTagFragmented": true,
-			// The contract's write-tag --type BOOL (a bit of an integer or
-			// of a BOOL array) and STRING/JSON values: README.md.
-			"readModifyWrite": false,
-			"templates":       false,
-			"tagList":         true,
-			"configData":      true,
+			"readModifyWrite":    true,
+			// The contract's write-tag of STRING/JSON values: README.md.
+			"templates":  false,
+			"tagList":    true,
+			"configData": true,
 		},
 		"serverFeatures": map[string]bool{
 			"listIdentityTcp":    true,

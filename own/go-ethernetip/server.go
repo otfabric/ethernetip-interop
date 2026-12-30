@@ -58,6 +58,8 @@ type FixtureTag struct {
 	// structure tag.
 	Strings []string         `json:"strings"`
 	Fields  []map[string]any `json:"fields"`
+	// Access is "read-only" for a tag whose writes are refused.
+	Access string `json:"access"`
 }
 
 // Value returns element i of the tag's initial value.
@@ -165,7 +167,15 @@ func newServer(f *Fixture) (*server.Server, error) {
 		if err != nil {
 			return nil, err
 		}
+		readOnly := map[string]bool{}
 		for _, t := range f.Tags {
+			switch t.Access {
+			case "", "read-write":
+			case "read-only":
+				readOnly[strings.ToLower(t.Name)] = true
+			default:
+				return nil, fmt.Errorf("tag %s: access %q", t.Name, t.Access)
+			}
 			// STRING is a Logix structure here, not CIP's elementary STRING.
 			if _, ok := cip.ParseDataType(t.Type); !ok || strings.EqualFold(t.Type, "STRING") {
 				err = addStructTag(ts, byName, t)
@@ -176,6 +186,12 @@ func newServer(f *Fixture) (*server.Server, error) {
 				return nil, err
 			}
 		}
+		ts.CheckWrite(func(_ context.Context, tag string, _ logix.Value) cip.GeneralStatus {
+			if readOnly[strings.ToLower(tag)] {
+				return cip.StatusPrivilegeViolation
+			}
+			return cip.StatusSuccess
+		})
 		ts.Attach(srv)
 	}
 	return srv, nil

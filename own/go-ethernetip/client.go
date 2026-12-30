@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math"
 	"net"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -271,6 +272,48 @@ func extended(ext []uint16) []int {
 	return out
 }
 
+// bitName and elementName are the names of a bit of an integer ("Flags.3")
+// and of an array element ("Bits[37]").
+var (
+	bitName     = regexp.MustCompile(`^(.+)\.([0-9]{1,2})$`)
+	elementName = regexp.MustCompile(`^(.+)\[([0-9]{1,9})\]$`)
+)
+
+// writeTag writes a tag. One BOOL for a bit of an integer or for an element
+// of a BOOL array, which Logix stores as DWORDs, is a Read-Modify-Write; the
+// size of the integer comes from reading it.
+func writeTag(ctx context.Context, lc *logix.Client, tag string, p *prepared) error {
+	if p.typ != cip.TypeBOOL || p.value.Count != 1 {
+		return lc.Write(ctx, tag, p.value)
+	}
+	set, err := p.value.Bool(0)
+	if err != nil {
+		return err
+	}
+	if m := bitName.FindStringSubmatch(tag); m != nil {
+		v, err := lc.Read(ctx, m[1], 1)
+		if err != nil {
+			return err
+		}
+		return lc.WriteBit(ctx, tag, len(v.Data), set)
+	}
+	if m := elementName.FindStringSubmatch(tag); m != nil {
+		n, err := strconv.Atoi(m[2])
+		if err != nil {
+			return err
+		}
+		word := fmt.Sprintf("%s[%d]", m[1], n/32)
+		v, err := lc.Read(ctx, word, 1)
+		if err != nil {
+			return err
+		}
+		if v.Type == cip.TypeDWORD {
+			return lc.WriteBit(ctx, fmt.Sprintf("%s.%d", word, n%32), len(v.Data), set)
+		}
+	}
+	return lc.Write(ctx, tag, p.value)
+}
+
 func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res result, timeout time.Duration) int {
 	addr := net.JoinHostPort(c.host, strconv.Itoa(c.port))
 	if op == "list-identity" && c.transport == "udp" {
@@ -404,7 +447,7 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 	case "write-tag":
 		lc := logix.NewClient(d, logix.WithMaxData(maxData(c.connected, c.large)))
 		res["status"] = 0
-		if err := lc.Write(ctx, c.tag, p.value); err != nil {
+		if err := writeTag(ctx, lc, c.tag, p); err != nil {
 			ce, isCIP := cipError(err)
 			if !isCIP {
 				return fail(res, err)
