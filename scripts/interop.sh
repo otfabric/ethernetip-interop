@@ -165,6 +165,19 @@ expect() {
     fi
 }
 
+# read_failure: after a read that expect failed, puts in NOTE which failure it
+# is: "refused: " (an answer with an error status and no value) or "wrong
+# value: " (success with other data). Anything else keeps its note, so that an
+# entry of known-differences.tsv that names one of the two does not cover it.
+read_failure() {
+    [[ "${CODE}" == 0 ]] || return 0
+    if jq -e '.ok and .status == 0' <<<"${DOC}" >/dev/null 2>&1; then
+        NOTE="wrong value: ${NOTE}"
+    elif jq -e '.ok and (.status | type) == "number" and ((.values // []) | map(select(. != null)) == [])' <<<"${DOC}" >/dev/null 2>&1; then
+        NOTE="refused: ${NOTE}"
+    fi
+}
+
 hex_le() { local v=$1 n=$2 i out=""; for ((i = 0; i < n; i++)); do out+=$(printf '%02x' $(((v >> (8 * i)) & 255))); done; echo "${out}"; }
 hex_str() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
 repeat_hex() { local out="" i; for ((i = 0; i < $2; i++)); do out+="$1"; done; echo "${out}"; }
@@ -361,17 +374,20 @@ run_case() {
         expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Samples[1]]' ;;
     logix-member-of-element)
         op read-tag --tag 'Axes[1].Cycles'
-        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Cycles]' || return 1
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Cycles]' || { read_failure; return 1; }
         op read-tag --tag 'Press.Zones[1].Low'
-        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Zones[1].Low]' ;;
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Zones[1].Low]' || { read_failure; return 1; } ;;
     logix-array-member-of-element)
         # Apart from logix-member-of-element, so that an answer from another
         # element is not taken for a refusal.
         op read-tag --tag 'Axes[1].Samples[2]'
         expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Samples[2]]' && return 0
+        read_failure
+        local note="${NOTE}"
         if expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[0].Samples[2]]'; then
-            NOTE="wrong element: success with the value of Axes[0].Samples[2]"
+            note="wrong element: success with the value of Axes[0].Samples[2]"
         fi
+        NOTE="${note}"
         return 1 ;;
     logix-program-read)
         # Two programs with a tag of one name, and a member in a program.

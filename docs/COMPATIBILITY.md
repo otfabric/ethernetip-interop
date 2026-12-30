@@ -418,8 +418,10 @@ reads such a tag, enip's own included. Reported as
 `Axes[1].Cycles` is refused (0xFF / 0x2105), and `Axes[1].Samples[2]` is
 answered with success from `Axes[0].Samples[2]`, a write included. The two are
 cases of their own (`logix-member-of-element`,
-`logix-array-member-of-element`), and the known difference of the second holds
-only for that wrong value: a refusal, or another value, fails the run.
+`logix-array-member-of-element`), and each known difference holds only for what
+is observed: a refusal for the first, that wrong value for the second. Any
+other failure fails the run, and so does a pass, so that the entries go when
+enip is fixed.
 
 ### gologix
 
