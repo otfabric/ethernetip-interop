@@ -394,7 +394,7 @@ int main(int argc, char **argv) {
 		std::cout << "{\"adapter\":\"eipscanner\",\"adapterVersion\":" << str(envOr("ETHERNETIP_INTEROP_ADAPTER_VERSION", "dev"))
 		          << ",\"upstream\":\"EIPScanner\",\"upstreamVersion\":" << str(envOr("ETHERNETIP_INTEROP_UPSTREAM_VERSION", ""))
 		          << ",\"upstreamRevision\":" << str(envOr("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""))
-		          << ",\"contract\":\"1.0\"}" << std::endl;
+		          << ",\"contract\":\"1.1\"}" << std::endl;
 		return 0;
 	}
 	if (args[0] == "print-fixture") return printFixture(args.size() > 1 ? args[1] : "adapter");

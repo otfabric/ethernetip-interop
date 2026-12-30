@@ -87,7 +87,7 @@ func run(args []string) int {
 	case "version":
 		emit(map[string]any{
 			"adapter": adapterName, "adapterVersion": adapterVersion, "upstream": "cB-Sigma/enip",
-			"upstreamVersion": upstreamVersion, "upstreamRevision": upstreamRevision, "contract": "1.0",
+			"upstreamVersion": upstreamVersion, "upstreamRevision": upstreamRevision, "contract": "1.1",
 		})
 		return 0
 	}
@@ -115,7 +115,7 @@ var clientOperations = []string{
 }
 
 // serverFixtures are the fixtures "server" serves, the default first.
-var serverFixtures = []string{"logix", "logix-structures"}
+var serverFixtures = []string{"logix", "logix-structures", "logix-engineering"}
 
 func capabilities() map[string]any {
 	return map[string]any{

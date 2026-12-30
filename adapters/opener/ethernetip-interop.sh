@@ -89,7 +89,7 @@ print-capabilities)
 	echo ;;
 print-fixture) print_fixture "${2:-}" ;;
 version)
-	printf '{"adapter":"opener","adapterVersion":"%s","upstream":"OpENer","upstreamVersion":"%s","upstreamRevision":"%s","contract":"1.0"}\n' \
+	printf '{"adapter":"opener","adapterVersion":"%s","upstream":"OpENer","upstreamVersion":"%s","upstreamRevision":"%s","contract":"1.1"}\n' \
 		"${ETHERNETIP_INTEROP_ADAPTER_VERSION:-dev}" "${ETHERNETIP_INTEROP_UPSTREAM_VERSION:-}" \
 		"${ETHERNETIP_INTEROP_UPSTREAM_REVISION:-}" ;;
 client) echo "the opener adapter has no client role" >&2; exit 2 ;;

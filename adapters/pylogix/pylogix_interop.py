@@ -188,7 +188,7 @@ def main(argv):
     if cmd == "version":
         return emit({"adapter": ADAPTER, "adapterVersion": os.environ.get("ETHERNETIP_INTEROP_ADAPTER_VERSION", "dev"),
                      "upstream": "pylogix", "upstreamVersion": pylogix.__version__,
-                     "upstreamRevision": os.environ.get("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""), "contract": "1.0"})
+                     "upstreamRevision": os.environ.get("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""), "contract": "1.1"})
     if cmd == "print-fixture":
         return print_fixture(argv[1] if len(argv) > 1 else "adapter")
     if cmd == "server":

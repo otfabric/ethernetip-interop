@@ -39,6 +39,24 @@ does not change them.
 
 ---
 
+## v0.11.0
+
+**Date:** 2026-12-30
+**Previous release:** v0.10.6
+
+The reference images change: the contract is 1.1 and every image has a new fixture, on the same upstream pins. Nothing a consumer uses is removed or changes its meaning.
+
+- **Fixture `logix-engineering`**: a controller with nested structures without a STRING, tags of two programs, a read-only tag and a BOOL. cbsigma serves it. The fixture format gains tags of a program (`Program:<program>.<tag>`) and the tag field `access`; a server adapter that does not know them does not serve the fixture.
+- **Eight cases**: `logix-bit-write` on the `logix` fixture, and `logix-bool`, `logix-member`, `logix-member-of-element`, `logix-program-read`, `logix-program-write`, `logix-read-only` and `logix-unknown-tag` on the new one.
+- **Declared after a run**: libplctag's ab_server serves Read-Modify-Write (`readModifyWrite`), cpppo 6.1.0 the tag list (`tagList`). pycomm3's and go-ethernet-ip's Logix cases, which need the tag list, now run against cpppo.
+- **`tag-list` compares the names**, not only their number. The one addition it accepts is a tag `Assembly<instance>` for an assembly of the fixture, which cpppo has.
+- **Known incompatibility**: enip v0.2.1 applies the index of an array element to the last member of the path, so it refuses `Axes[1].Cycles` (0xFF/0x2105) to every client, and reads and writes `Axes[0].Samples[2]` for `Axes[1].Samples[2]` without an error.
+- Five more known incompatibilities that the new declarations uncovered, each with its source: pycomm3, libplctag, gologix and go-ethernet-ip against cpppo, and pycomm3's bit write against ab_server.
+- The cpppo adapter reports an extended status in `extendedStatus`; it was a list in `status`, which the schema does not allow.
+- The own adapter serves the new fixture and writes bits with Read-Modify-Write.
+
+---
+
 ## v0.10.6
 
 **Date:** 2026-12-24

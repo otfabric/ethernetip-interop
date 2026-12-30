@@ -31,14 +31,14 @@ third-party protocol stacks into its own code.
 `opener-sample` fixture (its compiled-in identity and assemblies).
 ² A Logix-style simulator serving the `logix` fixture; no Class 1 I/O.
 ³ libplctag's `ab_server` PLC simulator serving the `logix` fixture's tags;
-no ListIdentity, no attributes, no tag list.
+no ListIdentity, no attributes.
 ⁴ A Logix tag server with Class 1 I/O, serving the `logix` and `adapter`
 fixtures.
 ⁵ A scanner with Class 1 I/O, T->O multicast and listen-only connections.
 ⁶ enip's `server` package (the controller of cB-Sigma's
 [enip-sim](https://github.com/cB-Sigma/enip-sim) since its v0.2.0), serving the
-`logix` and `logix-structures` fixtures: tags, structures, the tag list and
-templates, Class 3 and Class 1 I/O.
+`logix`, `logix-structures` and `logix-engineering` fixtures: tags,
+structures, tags of programs, a read-only tag, the tag list and templates, Class 3 and Class 1 I/O.
 ⁷ Explicit messaging, Logix tags over Class 3 with fragmentation, the tag list
 with templates, and Class 1 I/O as scanner (no Forward_Close of I/O
 connections).
@@ -157,7 +157,7 @@ tags are go-ethernetip versions and `manifest.json` does not list it: see
 
 A consumer needs Docker, the image references and its own test code. It does
 not clone this repository. go-ethernetip's `interop` package is the example:
-it runs the four images against its own adapter and originator, each way.
+it runs the reference images against its own adapter and originator, each way.
 
 **Everything on one Docker network.** Create a network per test run and run
 the references and the library on it, the library in a container too (a
@@ -184,7 +184,7 @@ docker run --rm --network "$net" ghcr.io/otfabric/ethernetip-interop-pycomm3:<ta
 ```
 
 **Expected values** come from the image: `print-fixture adapter` (or
-`logix`, `logix-structures`, `opener-sample`) prints the fixture it was built with, so
+`logix`, `logix-structures`, `logix-engineering`, `opener-sample`) prints the fixture it was built with, so
 expectations cannot drift from the image. A library serving the `adapter`
 fixture gives the reference originators an identity and assemblies to check.
 
@@ -265,5 +265,5 @@ MIT-licensed, except `adapters/cpppo/`, which imports the GPL-3.0 cpppo and is
 GPL-3.0-or-later. The images contain the upstream stacks under their own
 licences: OpENer under its adapted BSD licence (products implementing
 EtherNet/IP also need ODVA's Terms of Usage), EIPScanner and pycomm3 MIT, and
-the cpppo image is GPL-3.0 as a whole. All four images are published. See
+the cpppo image is GPL-3.0 as a whole. All images are published. See
 [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

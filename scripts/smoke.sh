@@ -43,7 +43,7 @@ expect_exit() {  # expect_exit <code> <label> <docker run args...>
 
 # ---- version ----
 version=$(docker run --rm "${IMAGE}" version 2>/dev/null)
-if jq -e --arg a "${ADAPTER}" '.adapter == $a and .contract == "1.0" and (.adapterVersion | type == "string")
+if jq -e --arg a "${ADAPTER}" '.adapter == $a and .contract == "1.1" and (.adapterVersion | type == "string")
         and (.upstream | type == "string") and (.upstreamVersion | length > 0)
         and (.upstreamRevision | test("^[0-9a-f]{40}$"))' <<<"${version}" >/dev/null 2>&1
 then ok "version"; else fail "version printed: ${version}"; fi

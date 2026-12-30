@@ -69,6 +69,7 @@ type fxTag struct {
 	} `json:"pattern"`
 	Strings []string         `json:"strings"`
 	Fields  []map[string]any `json:"fields"`
+	Access  string           `json:"access"` // "read-only": enip refuses writes
 }
 
 func (t fxTag) value(i int) float64 {
@@ -144,6 +145,13 @@ func newController(f *fixture) (*controller, error) {
 	for _, t := range f.Tags {
 		if err := c.addTag(t); err != nil {
 			return nil, fmt.Errorf("tag %s: %w", t.Name, err)
+		}
+		switch t.Access {
+		case "", "read-write":
+		case "read-only":
+			s.SetReadOnly(t.Name, true)
+		default:
+			return nil, fmt.Errorf("tag %s: access %q", t.Name, t.Access)
 		}
 	}
 	return c, nil

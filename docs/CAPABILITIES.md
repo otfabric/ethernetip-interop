@@ -79,7 +79,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 | Upstream | libplctag 2.7.3 (C) | gologix 0.46.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
 | Server (target) | yes (ab_server) | yes | no | no | no | no | no | no | yes |
 | Client (originator) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures` |
+| Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures`, `logix-engineering` |
 
 Client operations:
 
@@ -134,7 +134,7 @@ client / server cell):
 | `readModifyWrite` | no | | – / no | yes |
 | `templates` | no | | – / no | yes |
 | `configData` | yes | yes | – / – | |
-| `tagList` | no | no | no / no | yes |
+| `tagList` | no | no | – / yes | yes |
 | `tcpipObject`, `ethernetLinkObject` | yes | | – / no | |
 | `errorsCloseSession` | no | | – / yes | |
 
@@ -159,7 +159,7 @@ client / server cell):
 | `logixTags` | yes / yes | yes / yes | yes | yes | yes | yes | no | yes | yes / yes |
 | `readTagFragmented` | yes / yes | no / no | yes | no | yes | no | no | no | yes / yes |
 | `writeTagFragmented` | no / yes | no / no | | no | yes | no | | no | yes / yes |
-| `readModifyWrite` | yes / no | no / no | yes | no | yes | yes | | no | no / no |
+| `readModifyWrite` | yes / yes | no / no | yes | no | yes | yes | | no | no / no |
 | `templates` | no / no | no / no | no | no | yes | yes | | no | no / yes |
 | `configData` | no / no | no / no | | no | no | no | no | no | no / no |
 | `tagList` | yes / yes | yes / yes | yes | no | yes | yes | no | yes | yes / yes |
@@ -180,16 +180,16 @@ gologix), OpENer's `multicast` and `listenOnly` (EEIP.NET opens both), and
 node-ethernet-ip and cbsigma read its tag list and its templates, the
 `tag-list` and `tag-list-structures` cases; pycomm3's Logix features run
 against it, since its `LogixDriver` needs the tag list first). libplctag's
-ab_server serves the tag list since 2.7.3, and gologix since 0.45.0-beta
-(controller scope, no templates): the `tag-list` case, and pycomm3's and
-go-ethernet-ip's Logix cases, run against both too.
+ab_server serves the tag list since 2.7.3, gologix since 0.45.0-beta
+(controller scope, no templates) and cpppo since 6.1.0: the `tag-list` case,
+and pycomm3's and go-ethernet-ip's Logix cases, run against them too.
+`readModifyWrite` has ab_server 2.7.3 as its peer (the `logix-bit-write`
+case, for the clients that declare it).
 
 Not exercised by the self-test, for want of a peer among the references:
-`readModifyWrite` (pycomm3, libplctag, pylogix, rseip, node-ethernet-ip;
-ab_server 2.7.3 serves it, but there is no case yet) and
 the client side of `templates` (structure and STRING writes: pycomm3, rseip,
-node-ethernet-ip): no reference server serves Read-Modify-Write, and no case
-writes structures. No reference client declares OpENer's and cpppo's
+node-ethernet-ip): no case writes structures, since the clients report them
+in different shapes. No reference client declares OpENer's and cpppo's
 `getAttributeList`, `listInterfaces`, or OpENer's `tcpipObject` and
 `ethernetLinkObject`. A library under test serving the `logix` and
 `logix-structures` fixtures can exercise them. They are declared from the
@@ -267,9 +267,16 @@ stacks' sources ([research notes](#where-these-come-from)).
   Set_Attribute_Single needs exactly the attribute's size.
 - As a target: no Class 1 I/O (cpppo's input-only adapter needs a
   fixture with an input-only point, and `logix` has none), no
-  Read-Modify-Write. cpppo 6.1.0 serves the tag list (0x55) and templates;
-  the adapter does not declare them yet: its list would also have the tags
-  that hold the fixture's assemblies.
+  Read-Modify-Write (0x4E closes the session). cpppo 6.1.0 serves the tag list
+  (0x55, `tagList`); it also has the tags `Assembly100` and `Assembly150`
+  (`USINT[32]`), which hold the fixture's assemblies. It has templates too,
+  which the adapter does not declare: no fixture it serves has any.
+- As a target of the clients that need the tag list (known differences): a tag
+  is found by its name only, not by its Symbol instance (go-ethernet-ip's read
+  of several tags closes the session), there is no Program object (class 0x68,
+  gologix's `tag-list`), and a reply holds at most 488 octets of data on a
+  connection of any size (pycomm3 reads 300 DINTs with one Read Tag and gets
+  0x06).
 - As a client, Class 3 (`--connected` on `get-attribute`, `set-attribute`
   and `get-attributes-all`) with cpppo's `proxy_connected` to the Message
   Router (`@2/1`, after `--route`). cpppo starts each connection's sequence
@@ -353,7 +360,7 @@ stacks' sources ([research notes](#where-these-come-from)).
   (cB-Sigma's enip also asks for 10 and gets 0x14), and tags are found by
   name only, not by Symbol instance (go-ethernet-ip's reads are refused):
   both are known differences. Read-Modify-Write is served
-  too (2.7.3), but no case exercises it, so it is not declared. ab_server 2.7.2 refused a
+  too (2.7.3, `readModifyWrite`). ab_server 2.7.2 refused a
   RegisterSession with a non-zero sender context (etherip, cB-Sigma's enip);
   2.7.3 accepts it.
 - Client, unconnected generic requests (`@raw`): libplctag wraps them in
@@ -681,7 +688,8 @@ The server role is enip's `server` package, which is also the controller of
 cB-Sigma's [enip-sim](https://github.com/cB-Sigma/enip-sim) since its v0.2.0;
 enip-sim itself (a demo tag table and a command) is not linked.
 
-- Server: serves `logix` (default) and `logix-structures`; `adapter` and
+- Server: serves `logix` (default), `logix-structures` and
+  `logix-engineering`; `adapter` and
   `opener-sample` exit 4 (enip has input and output assemblies only, and no
   hook on consumed data for the echo). Templates are defined from the
   fixture (`DefineStruct`); the template instances are enip's own (0x100 up),
@@ -717,6 +725,15 @@ enip-sim itself (a demo tag table and a command) is not linked.
   [#7](https://github.com/cB-Sigma/enip/issues/7)); pylogix still reads past
   the end and fails to decode the tag list of `logix-structures`, as against
   the own image.
+- Server: a path keeps one element index, applied to its last member: a member
+  of an array element (`Axes[1].Cycles`, `Press.Zones[1].Low`) is refused with
+  0xFF / 0x2105 for every client, enip's own included (known differences).
+  With an index on the member too, enip answers with success from the wrong
+  element: `Axes[1].Samples[2]` reads and writes `Axes[0].Samples[2]`. An
+  element alone (`Axes[1]`, `Press.Samples[1]`) and members at any depth
+  without an index before them are served.
+- Server: `access` `read-only` is enip's `SetReadOnly`: a write is answered
+  0x0F, and the tag list reports external access Read Only (attribute 10).
 - Client: Logix operations go over a Class 3 connection (enip's `Connected`,
   Forward_Open, connection size 500), routed to `1/0` unless `--route`; enip
   falls back to unconnected messaging when the Forward_Open is refused, and

@@ -218,6 +218,14 @@ def details(via, ops):
     return out
 
 
+def cip_status(sts):
+    """The document fields of cpppo's status: a number, or with an extended
+    status the pair (status, [words])."""
+    if isinstance(sts, (tuple, list)):
+        return {"status": sts[0], "extendedStatus": list(sts[1])}
+    return {"status": sts}
+
+
 def usage(msg):
     print("ethernetip-interop: " + msg, file=sys.stderr)
     return 2
@@ -377,11 +385,11 @@ def run_client(op, argv):
                 via = proxy_simple(a.host, port=a.port, timeout=timeout, multiple=(op == "multiple-get"))
             res = details(via, ops)
             if op == "multiple-get":
-                doc["replies"] = [{"status": sts, "data": bytes(v).hex() if isinstance(v, list) else ""} for v, sts in res]
+                doc["replies"] = [{"status": cip_status(sts)["status"], "data": bytes(v).hex() if isinstance(v, list) else ""} for v, sts in res]
                 doc["status"] = 0
             else:
                 val, sts = res[0]
-                doc["status"] = sts
+                doc.update(cip_status(sts))
                 doc["data"] = bytes(val).hex() if isinstance(val, list) else ""
         else:
             route = a.route or None
@@ -405,16 +413,16 @@ def run_client(op, argv):
                     val = vals
                 else:
                     val, sts = details(via, [a.tag + rng])[0]
-                doc.update(status=sts, values=val if isinstance(val, list) else [])
+                doc.update(cip_status(sts), values=val if isinstance(val, list) else [])
             elif op == "read-tags":
                 res = details(via, a.tags.split(","))
-                doc["results"] = [{"tag": t, "status": sts, "values": v if isinstance(v, list) else []}
+                doc["results"] = [{"tag": t, "status": cip_status(sts)["status"], "values": v if isinstance(v, list) else []}
                                   for t, (v, sts) in zip(a.tags.split(","), res)]
             elif op == "write-tag":
                 vals = a.values.split(",")
                 rng = "[0-%d]" % (len(vals) - 1) if len(vals) > 1 else ""
                 val, sts = details(via, ["%s%s=(%s)%s" % (a.tag, rng, a.type, ",".join(vals))])[0]
-                doc["status"] = sts
+                doc.update(cip_status(sts))
         doc["ok"] = True
         return emit(doc)
     except Exception as e:  # pylint: disable=broad-except
@@ -526,7 +534,7 @@ def main(argv):
                                "unconnectedSend": True, "class3": True, "class1": False, "largeForwardOpen": True,
                                "multicast": False, "inputOnly": False, "listenOnly": False,
                                "logixTags": True, "readTagFragmented": True, "writeTagFragmented": True,
-                               "readModifyWrite": False, "tagList": False, "templates": False,
+                               "readModifyWrite": False, "tagList": True, "templates": False,
                                "tcpipObject": False, "ethernetLinkObject": False, "errorsCloseSession": True},
         })
     if cmd == "print-fixture":
@@ -537,7 +545,7 @@ def main(argv):
         return emit({"adapter": ADAPTER, "adapterVersion": os.environ.get("ETHERNETIP_INTEROP_ADAPTER_VERSION", "dev"),
                      "upstream": "cpppo",
                      "upstreamVersion": os.environ.get("ETHERNETIP_INTEROP_UPSTREAM_VERSION", ""),
-                     "upstreamRevision": os.environ.get("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""), "contract": "1.0"})
+                     "upstreamRevision": os.environ.get("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""), "contract": "1.1"})
     print("unknown command %s" % cmd, file=sys.stderr)
     return 2
 

@@ -18,6 +18,7 @@ under test can serve the same fixture to the reference originators.
 | `adapter` | The adapter a library under test serves to the reference originators: OpENer's sample layout (minus the explicit assembly) with an identity of its own (vendor 65535, product code 42, revision 3.7, serial 0x12345678, "OT Fabric interop adapter") and the echo of output to input | no reference server: cpppo cannot serve it (the echo, and vendor 65535, see [CAPABILITIES.md](CAPABILITIES.md#cpppo)); it exists for consumers |
 | `logix` | A Logix-style controller: the identity of a 1756-L61 (vendor 1, device type 14, product code 54, revision 20.11) with ten controller-scoped tags of atomic types and arrays, and assemblies 100 and 150 as plain attributes (no echo) | cpppo, libplctag (ab_server), gologix, cbsigma |
 | `logix-structures` | A Logix-style controller with a structure template `Motor` (BOOL members in a hidden host SINT, DINT, REAL, INT[4] and a nested STRING), structure tags `Pump` and `Fans[2]`, STRING tags `Message` and `Names[3]`, a DINT `Flags` and a `BOOL[64]` `Bits` for bit writes; no assemblies. Added in v0.2.0 | cbsigma (the `tag-list-structures` case); also a library under test, served to the Logix-capable originators |
+| `logix-engineering` | A Logix-style controller as an engineering tool meets it: templates `Limits` (two BOOL members in a hidden host, two REAL) and `Axis` (REAL, DINT, INT[3], SINT, a nested `Limits`, `Limits[2]`, INT), controller tags `Running` (BOOL), `Batch`, `Recipe` (read-only), `Press` (`Axis`) and `Axes[2]`, and tags of the programs `Main` and `Aux`, both with a tag `Step`; no assemblies. No structure holds a STRING, so that each can be read and written as a whole. Added in v0.11.0 | cbsigma (the `logix-bool`, `logix-member`, `logix-program-*`, `logix-read-only` and `logix-unknown-tag` cases); also a library under test |
 
 ## Format
 
@@ -48,7 +49,7 @@ under test can serve the same fixture to the reference originators.
 | `echoOutputToInput` | Whether data written to the output assembly (by Set_Attribute_Single or Class 1 O->T data) appears in the input assembly |
 | `slot` | The backplane slot the target answers as, for Unconnected_Send routes (`1/<slot>`) |
 | `templates` | Optional (v0.2.0): structure templates, see [Templates](#templates) |
-| `tags` | Controller-scoped Logix tags, see [Tags](#tags); empty for a plain adapter |
+| `tags` | Logix tags of the controller and of its programs, see [Tags](#tags); empty for a plain adapter |
 
 ### Identity
 
@@ -89,7 +90,8 @@ assembly, of the same size.
 
 | Field | Meaning |
 |-------|---------|
-| `name` | Logix tag name: a letter or `_`, then letters, digits, `_`; at most 40 characters. Unique, ignoring case (Logix and cpppo match names without case) |
+| `name` | Logix tag name: a letter or `_`, then letters, digits, `_`; at most 40 characters. A tag of a program (v0.11.0) is `Program:<program>.<tag>`, both parts by that rule. Unique, ignoring case (Logix and cpppo match names without case) |
+| `access` | Optional (v0.11.0): `read-write` (the default) or `read-only`, a tag whose writes the server refuses. The CIP status of the refusal is the server's own: 1756-PM020 does not give it (cbsigma answers 0x0F) |
 | `type` | CIP elementary type: `BOOL`, `SINT`, `INT`, `DINT`, `LINT`, `USINT`, `UINT`, `UDINT`, `ULINT`, `REAL`, `LREAL`; or `STRING` (the Logix STRING structure: a DINT length and 82 characters, 88 octets); or the name of a template |
 | `count` | Elements of a one-dimensional array, at least 2. Absent: a scalar |
 | `values` | The initial value of each element: one for a scalar, `count` for an array |

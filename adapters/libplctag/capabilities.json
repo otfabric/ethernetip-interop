@@ -58,7 +58,7 @@
     "logixTags": true,
     "readTagFragmented": true,
     "writeTagFragmented": true,
-    "readModifyWrite": false,
+    "readModifyWrite": true,
     "tagList": true,
     "templates": false,
     "tcpipObject": false,

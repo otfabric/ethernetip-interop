@@ -1558,7 +1558,7 @@ fn real_main() -> u8 {
                 "upstream": "rseip",
                 "upstreamVersion": env("ETHERNETIP_INTEROP_UPSTREAM_VERSION", "unknown"),
                 "upstreamRevision": env("ETHERNETIP_INTEROP_UPSTREAM_REVISION", ""),
-                "contract": "1.0",
+                "contract": "1.1",
             }));
             0
         }

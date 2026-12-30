@@ -127,7 +127,7 @@ namespace EthernetIpInterop.Eeip
                 case "version":
                     stdout.WriteLine(new Json().S("adapter", Adapter).S("adapterVersion", Env("ETHERNETIP_INTEROP_ADAPTER_VERSION", "dev"))
                         .S("upstream", "EEIP.NET").S("upstreamVersion", Env("ETHERNETIP_INTEROP_UPSTREAM_VERSION", ""))
-                        .S("upstreamRevision", Env("ETHERNETIP_INTEROP_UPSTREAM_REVISION", "")).S("contract", "1.0"));
+                        .S("upstreamRevision", Env("ETHERNETIP_INTEROP_UPSTREAM_REVISION", "")).S("contract", "1.1"));
                     return 0;
                 case "print-fixture": return PrintFixture(argv.Length > 1 ? argv[1] : "adapter");
                 case "server": throw new UsageException("the eeip adapter has no server role");

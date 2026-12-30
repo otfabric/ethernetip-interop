@@ -126,13 +126,21 @@
         "additionalProperties": false,
         "properties": {
           "name": {
+            "description": "a controller-scoped tag, or Program:<program>.<tag> (contract 1.1)",
             "type": "string",
-            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+            "pattern": "^(Program:[A-Za-z_][A-Za-z0-9_]{0,39}\\.)?[A-Za-z_][A-Za-z0-9_]{0,39}$"
           },
           "type": {
             "type": "string",
             "description": "a CIP elementary type, STRING, or the name of a template",
             "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+          },
+          "access": {
+            "description": "what a client may do with the tag (contract 1.1); absent: read-write",
+            "enum": [
+              "read-write",
+              "read-only"
+            ]
           },
           "count": {
             "type": "integer",

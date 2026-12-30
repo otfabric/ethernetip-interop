@@ -1,6 +1,6 @@
 # Container contract
 
-Version: **1.0** (`contract_version` in [versions.yaml](../versions.yaml))
+Version: **1.1** (`contract_version` in [versions.yaml](../versions.yaml))
 
 Every adapter image exposes the same commands, flags, JSON documents and exit
 codes. Consumers depend on this document, not on any adapter's source. A
@@ -11,6 +11,7 @@ and changes only with the major version.
 | Version | Change |
 |---------|--------|
 | 1.0 | First release |
+| 1.1 | Harness v0.11.0. The fixture `logix-engineering`; tags of a program (`Program:<program>.<tag>`) and the tag field `access` in fixtures. No operation, flag or document field changes |
 
 Not every adapter has every role, operation or flag. What an image has it
 says in [`print-capabilities`](#print-capabilities); an operation it does not
@@ -50,7 +51,7 @@ explicit-messaging client).
 | Default command | `server` for images with the server role (opener, cpppo, libplctag, gologix, cbsigma), `print-capabilities` for the others |
 | Ports | 44818/tcp and 44818/udp (encapsulation: explicit messaging, ListIdentity, ListServices; libplctag's and gologix's servers: TCP only); 2222/udp (Class 1 I/O; the opener, gologix and cbsigma images) |
 | User | non-root, uid 10001 |
-| Fixtures | `/fixtures/<name>/fixture.json` (baked in: `adapter`, `logix`, `logix-structures`, `opener-sample`) |
+| Fixtures | `/fixtures/<name>/fixture.json` (baked in: `adapter`, `logix`, `logix-engineering`, `logix-structures`, `opener-sample`) |
 | Readiness file | `/run/ethernetip-interop/ready` |
 | Health check | built into the server images: `test -f /run/ethernetip-interop/ready` |
 | Licences | `/licenses/` (see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)) |

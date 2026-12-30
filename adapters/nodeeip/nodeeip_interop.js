@@ -506,7 +506,7 @@ function main(argv) {
   const cmd = argv[0];
   if (cmd === 'print-capabilities') return emit(capabilities(), 0);
   if (cmd === 'version') {
-    return emit({ adapter: ADAPTER, adapterVersion: ADAPTER_VERSION, upstream: 'node-ethernet-ip', upstreamVersion: UPSTREAM_VERSION, upstreamRevision: UPSTREAM_REVISION, contract: '1.0' }, 0);
+    return emit({ adapter: ADAPTER, adapterVersion: ADAPTER_VERSION, upstream: 'node-ethernet-ip', upstreamVersion: UPSTREAM_VERSION, upstreamRevision: UPSTREAM_REVISION, contract: '1.1' }, 0);
   }
   if (cmd === 'print-fixture') return printFixture(argv.length > 1 ? argv[1] : 'adapter');
   if (cmd === 'server') usage('the nodeeip adapter has no server role');
