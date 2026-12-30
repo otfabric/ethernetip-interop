@@ -121,19 +121,24 @@ adapter, none failed. With the own image built from go-ethernetip v0.21.0 as a
 fourteenth stack, the same run had 301 passed, 0 failed, 10 known and 211
 n/a for its pairings, among them all eight new cases with itself.
 
-The own image (`ethernetip-interop-otfabric`) is not in the tables. Its run of 2026-12-24 (the Own
-stack workflow, run 51577740394) built go-ethernetip v0.21.0 (commit
-cb97f81) and tested it with the thirteen references of harness v0.10.5,
-on linux/amd64 and linux/arm64 with the same result: **612 passed, 0
-failed, 56 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
+The own image (`ethernetip-interop-otfabric`) is not in the tables. Its run of 2026-12-30 (the Own
+stack workflow, run 52776741013) built go-ethernetip v0.22.0 (commit
+85829b6) and tested it with the thirteen references of harness v0.11.0,
+on linux/amd64 and linux/arm64 with the same outcome of every case: **773
+passed, 0 failed, 70 known, 1420 n/a**, `make smoke` 30 passed. Its own
+pairings:
 
 | Own image as | pass | known | n/a (unsupported, not tested) |
 |---|:-:|:-:|:-:|
-| client, against the 13 references | 57 | 3 | 44, 1 |
-| server, for the 13 references | 136 | 6 | 106, 4 |
-| client and server (itself) | 19 | 0 | 0, 2 |
+| client, against the 13 references | 65 | 4 | 75, 1 |
+| server, for the 13 references | 209 | 6 | 129, 4 |
+| client and server (itself) | 27 | 0 | 0, 2 |
 
-The own pairings are those of the v0.20.4 run on harness v0.10.4 (run
+The run uses the cases of harness v0.11.0, where the wrong element that enip
+answers is part of `logix-member-of-element`.
+
+The run of v0.21.0 on harness v0.10.5 (run 51577740394) had 612 passed and 56
+known. Its own pairings are those of the v0.20.4 run on harness v0.10.4 (run
 49160064357) and the v0.20.3 run on harness v0.10.3 (run 49152664204), which
 both had 610 passed and 58 known; the two new passes are rseip's Read Tag and
 tag list against the gologix server of harness v0.10.5. Against the v0.20.2
