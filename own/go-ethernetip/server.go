@@ -167,15 +167,7 @@ func newServer(f *Fixture) (*server.Server, error) {
 		if err != nil {
 			return nil, err
 		}
-		readOnly := map[string]bool{}
 		for _, t := range f.Tags {
-			switch t.Access {
-			case "", "read-write":
-			case "read-only":
-				readOnly[strings.ToLower(t.Name)] = true
-			default:
-				return nil, fmt.Errorf("tag %s: access %q", t.Name, t.Access)
-			}
 			// STRING is a Logix structure here, not CIP's elementary STRING.
 			if _, ok := cip.ParseDataType(t.Type); !ok || strings.EqualFold(t.Type, "STRING") {
 				err = addStructTag(ts, byName, t)
@@ -185,13 +177,17 @@ func newServer(f *Fixture) (*server.Server, error) {
 			if err != nil {
 				return nil, err
 			}
-		}
-		ts.CheckWrite(func(_ context.Context, tag string, _ logix.Value) cip.GeneralStatus {
-			if readOnly[strings.ToLower(tag)] {
-				return cip.StatusPrivilegeViolation
+			// The library lists the access and refuses the write (0x0F).
+			switch t.Access {
+			case "", "read-write":
+			case "read-only":
+				if err := ts.SetAccess(t.Name, logix.AccessReadOnly); err != nil {
+					return nil, err
+				}
+			default:
+				return nil, fmt.Errorf("tag %s: access %q", t.Name, t.Access)
 			}
-			return cip.StatusSuccess
-		})
+		}
 		ts.Attach(srv)
 	}
 	return srv, nil

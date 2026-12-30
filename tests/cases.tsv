@@ -37,6 +37,7 @@ logix-bit-write	Logix bit write (Read-Modify-Write)	write-tag read-tag	logixTags
 logix-bool	Logix Read Tag (BOOL)	read-tag	logixTags	logix	logix-engineering
 logix-member	Logix member of a nested structure	read-tag	logixTags	logix	logix-engineering
 logix-member-of-element	Logix member of an array element	read-tag	logixTags	logix	logix-engineering
+logix-array-member-of-element	Logix element of an array member of an array element	read-tag	logixTags	logix	logix-engineering
 logix-program-read	Logix program tag, read	read-tag	logixTags	logix	logix-engineering
 logix-program-write	Logix program tag, write	write-tag read-tag	logixTags	logix	logix-engineering
 logix-read-only	Logix write to a read-only tag refused	write-tag read-tag	logixTags	logix	logix-engineering

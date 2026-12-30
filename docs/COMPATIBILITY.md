@@ -103,7 +103,8 @@ Some declared features do not work between two particular references. These
 fault and its source, in
 [tests/known-differences.tsv](../tests/known-differences.tsv) (and described in
 [CAPABILITIES.md](CAPABILITIES.md)): such a case is recorded `known` and does
-not fail the self-test; one that starts passing fails the run, so that its
+not fail the self-test, unless its entry names what is observed (the eighth
+column) and the case fails in another way; one that starts passing fails the run, so that its
 entry is removed. `reports/interop/results.json` is the run as
 [interop-result-v1](../schemas/interop-result-v1.schema.json), with these
 outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
@@ -120,19 +121,24 @@ adapter, none failed. With the own image built from go-ethernetip v0.21.0 as a
 fourteenth stack, the same run had 301 passed, 0 failed, 10 known and 211
 n/a for its pairings, among them all eight new cases with itself.
 
-The own image (`ethernetip-interop-otfabric`) is not in the tables. Its run of 2026-12-24 (the Own
-stack workflow, run 51577740394) built go-ethernetip v0.21.0 (commit
-cb97f81) and tested it with the thirteen references of harness v0.10.5,
-on linux/amd64 and linux/arm64 with the same result: **612 passed, 0
-failed, 56 known, 971 n/a**, `make smoke` 29 passed. Its own pairings:
+The own image (`ethernetip-interop-otfabric`) is not in the tables. Its run of 2026-12-30 (the Own
+stack workflow, run 52776741013) built go-ethernetip v0.22.0 (commit
+85829b6) and tested it with the thirteen references of harness v0.11.0,
+on linux/amd64 and linux/arm64 with the same outcome of every case: **773
+passed, 0 failed, 70 known, 1420 n/a**, `make smoke` 30 passed. Its own
+pairings:
 
 | Own image as | pass | known | n/a (unsupported, not tested) |
 |---|:-:|:-:|:-:|
-| client, against the 13 references | 57 | 3 | 44, 1 |
-| server, for the 13 references | 136 | 6 | 106, 4 |
-| client and server (itself) | 19 | 0 | 0, 2 |
+| client, against the 13 references | 65 | 4 | 75, 1 |
+| server, for the 13 references | 209 | 6 | 129, 4 |
+| client and server (itself) | 27 | 0 | 0, 2 |
 
-The own pairings are those of the v0.20.4 run on harness v0.10.4 (run
+The run uses the cases of harness v0.11.0, where the wrong element that enip
+answers is part of `logix-member-of-element`.
+
+The run of v0.21.0 on harness v0.10.5 (run 51577740394) had 612 passed and 56
+known. Its own pairings are those of the v0.20.4 run on harness v0.10.4 (run
 49160064357) and the v0.20.3 run on harness v0.10.3 (run 49152664204), which
 both had 610 passed and 58 known; the two new passes are rseip's Read Tag and
 tag list against the gologix server of harness v0.10.5. Against the v0.20.2
@@ -405,11 +411,17 @@ as not yet done): the `cbsigma ->` I/O cases stay known differences.
 ### cB-Sigma enip v0.2.1
 
 Found with the `logix-engineering` fixture (v0.11.0), with every client that
-reads such a tag, enip's own included; not reported upstream yet. enip keeps
-one element index for a whole path and applies it to the last member
+reads such a tag, enip's own included. Reported as
+[cB-Sigma/enip#11](https://github.com/cB-Sigma/enip/issues/11), tracked as
+[#89](https://github.com/otfabric/ethernetip-interop/issues/89). enip keeps one element index for a whole path and applies it to the last member
 ([browse.go](https://github.com/cB-Sigma/enip/blob/49d9fb246a82c8d3cd2d54e31a93b9b12ed642ef/server/browse.go#L436-L488)):
 `Axes[1].Cycles` is refused (0xFF / 0x2105), and `Axes[1].Samples[2]` is
-answered with success from `Axes[0].Samples[2]`, a write included.
+answered with success from `Axes[0].Samples[2]`, a write included. The two are
+cases of their own (`logix-member-of-element`,
+`logix-array-member-of-element`), and each known difference holds only for what
+is observed: a refusal for the first, that wrong value for the second. Any
+other failure fails the run, and so does a pass, so that the entries go when
+enip is fixed.
 
 ### gologix
 
