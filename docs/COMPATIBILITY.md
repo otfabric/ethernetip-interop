@@ -103,7 +103,8 @@ Some declared features do not work between two particular references. These
 fault and its source, in
 [tests/known-differences.tsv](../tests/known-differences.tsv) (and described in
 [CAPABILITIES.md](CAPABILITIES.md)): such a case is recorded `known` and does
-not fail the self-test; one that starts passing fails the run, so that its
+not fail the self-test, unless its entry names what is observed (the eighth
+column) and the case fails in another way; one that starts passing fails the run, so that its
 entry is removed. `reports/interop/results.json` is the run as
 [interop-result-v1](../schemas/interop-result-v1.schema.json), with these
 outcomes: pass, fail, known-difference, unsupported (n/a: a side does not
@@ -405,11 +406,15 @@ as not yet done): the `cbsigma ->` I/O cases stay known differences.
 ### cB-Sigma enip v0.2.1
 
 Found with the `logix-engineering` fixture (v0.11.0), with every client that
-reads such a tag, enip's own included; not reported upstream yet. enip keeps
-one element index for a whole path and applies it to the last member
+reads such a tag, enip's own included. Reported as
+[cB-Sigma/enip#11](https://github.com/cB-Sigma/enip/issues/11), tracked as
+[#89](https://github.com/otfabric/ethernetip-interop/issues/89). enip keeps one element index for a whole path and applies it to the last member
 ([browse.go](https://github.com/cB-Sigma/enip/blob/49d9fb246a82c8d3cd2d54e31a93b9b12ed642ef/server/browse.go#L436-L488)):
 `Axes[1].Cycles` is refused (0xFF / 0x2105), and `Axes[1].Samples[2]` is
-answered with success from `Axes[0].Samples[2]`, a write included.
+answered with success from `Axes[0].Samples[2]`, a write included. The two are
+cases of their own (`logix-member-of-element`,
+`logix-array-member-of-element`), and the known difference of the second holds
+only for that wrong value: a refusal, or another value, fails the run.
 
 ### gologix
 

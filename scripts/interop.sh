@@ -114,9 +114,12 @@ why_not() {
 # recorded "pass" and fails the run: the entry is stale.
 KNOWN="${ROOT}/tests/known-differences.tsv"
 KNOWN_BUGS="${ROOT}/tests/known-bugs.tsv"
+# An entry with an eighth column holds only for a failure whose note contains
+# that text: any other failure of the case is a failure.
 # known_reason prints "<waiver id>\t<scope>\t<evidence>\t<reason>".
 known_reason() {
     local reason=""
+    known_observed "$@" || return 0
     [[ -f "${KNOWN}" ]] && reason=$(awk -F'\t' -v c="$1" -v s="$2" -v k="$3" -v OFS='\t' '!/^#/ && $1 == c && $2 == s && $3 == k {print $5, $6, $7, $4; exit}' "${KNOWN}")
     [[ -z "${reason}" && -f "${KNOWN_BUGS}" ]] && reason=$(awk -F'\t' -v c="$1" -v s="$2" -v k="$3" \
         -v cv="${UPSTREAM[$1]}" -v sv="${UPSTREAM[$2]}" '
@@ -125,6 +128,15 @@ known_reason() {
             printf "%s-%s-%s\t%s\t%s\tknown bug of %s %s: %s\n", $1, $2, k, $1, $7, $1, $2, $6; exit
         }' "${KNOWN_BUGS}")
     [[ -z "${reason}" ]] || echo "${reason}"
+}
+
+# known_observed <client> <server> <case>: false when the case failed (RC, NOTE)
+# in another way than its entry of tests/known-differences.tsv observes.
+known_observed() {
+    local want
+    [[ "${RC}" == 1 && -f "${KNOWN}" ]] || return 0
+    want=$(awk -F'\t' -v c="$1" -v s="$2" -v k="$3" '!/^#/ && $1 == c && $2 == s && $3 == k {print $8; exit}' "${KNOWN}")
+    [[ "${NOTE}" == *"${want}"* ]]
 }
 
 # waiver_ran <known_reason line> <true|false: it reproduced>: a waiver that
@@ -351,9 +363,16 @@ run_case() {
         op read-tag --tag 'Axes[1].Cycles'
         expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Cycles]' || return 1
         op read-tag --tag 'Press.Zones[1].Low'
-        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Zones[1].Low]' || return 1
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Press") | .fields[0].Zones[1].Low]' ;;
+    logix-array-member-of-element)
+        # Apart from logix-member-of-element, so that an answer from another
+        # element is not taken for a refusal.
         op read-tag --tag 'Axes[1].Samples[2]'
-        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Samples[2]]' ;;
+        expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[1].Samples[2]]' && return 0
+        if expect '.status == 0 and .values == [$fx.tags[] | select(.name == "Axes") | .fields[0].Samples[2]]'; then
+            NOTE="wrong element: success with the value of Axes[0].Samples[2]"
+        fi
+        return 1 ;;
     logix-program-read)
         # Two programs with a tag of one name, and a member in a program.
         local t
@@ -459,6 +478,7 @@ for SERVER in "${SERVERS[@]}"; do
                 wait_ready "${name}" || { RESULT_ID=""; fail "${SERVER} did not become ready again"; break 2; }
                 HOST=$(ip_of "${name}")
             fi
+            RC=${rc}
             known=$(known_reason "${CLIENT}" "${SERVER}" "${CASE}")
             case ${rc} in
             0) ok "${CLIENT} -> ${SERVER}: ${CASE}"; outcome=pass
