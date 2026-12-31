@@ -9,6 +9,7 @@ Status as of 2026-11-06 (v0.8.1).
 | 3 | Published images consumed by a library's tests (go-ethernetip) | done (v0.1.0 onwards) |
 | 4 | More references: libplctag, gologix, pylogix, etherip, eip-rs, node-ethernet-ip, EEIP.NET, go-ethernet-ip (loki-os), cB-Sigma's enip | done (thirteen, v0.8.0) |
 | 5 | OT Fabric's own stack as an image (`own/go-ethernetip`, ADR-0012) | done (v0.7.0) |
+| 6 | The clients against the published simulated Logix controller of ethernetipctl (`own/ethernetipctl`) | done (not part of a release) |
 
 ## Done
 

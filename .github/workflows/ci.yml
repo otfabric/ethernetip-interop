@@ -123,6 +123,11 @@ jobs:
       - name: Cross-stack self-test
         run: make interop
 
+      # The clients of this commit against the published simulator of
+      # ethernetipctl, by digest (own/ethernetipctl/README.md).
+      - name: Clients against the simulated Logix controller
+        run: own/ethernetipctl/simulator.sh
+
       - name: Self-test summary
         if: always()
         run: cat reports/interop/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
