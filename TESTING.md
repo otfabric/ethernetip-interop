@@ -13,6 +13,7 @@ The tests need no hardware. Every adapter runs in its own container, and the sta
 | `make test-go`, `make vulncheck` | gofmt, vet, race tests and govulncheck of the Go adapters, with the Go of their images |
 | `make image-<adapter> smoke-<adapter>` | Builds one image and checks it against the [container contract](docs/CONTAINER_CONTRACT.md) |
 | `make interop` | The cross-stack self-test: every client against every server, case by case (`tests/cases.tsv`); documents and `summary.md` / `summary.tsv` in `reports/interop/`. `ONLY_SERVERS="cbsigma"` with a `REPORT_DIR` of its own runs one server's part, so that the parts can go side by side |
+| `own/ethernetipctl/simulator.sh` | Every client with Logix tags against the published simulated Logix controller of ethernetipctl ([README](own/ethernetipctl/README.md)); documents in `reports/simulator/` |
 | `make candidate-<adapter> CANDIDATE_VERSION=… CANDIDATE_SHA=…` | The same self-test with one adapter built on another upstream than its pin |
 | `make ci` | validate, lint, test-go, vulncheck, every image, smoke and interop: what CI runs, locally |
 
@@ -33,7 +34,7 @@ A known difference is never counted as a pass. When one starts passing, the run 
 
 | Tier | Trigger | Workflow | Contents |
 |---|---|---|---|
-| Pull request | every pull request that is not documentation only | `pr.yml` → `ci.yml`, `policy.yml` | validate, lint, the script unit tests, the Go job, and on an amd64 and an arm64 runner: every image, smoke, the cross-stack self-test |
+| Pull request | every pull request that is not documentation only | `pr.yml` → `ci.yml`, `policy.yml` | validate, lint, the script unit tests, the Go job, and on an amd64 and an arm64 runner: every image, smoke, the cross-stack self-test, the clients against the simulated Logix controller |
 | Nightly | 03:41 UTC, or by hand | `ci.yml` | The same on `main`: catches drift in what the pinned builds fetch |
 | Daily upstream | 00:15 UTC, or by hand | `upstream.yml` | Every pin against the latest upstream; each newer upstream is built as a candidate and run through the whole self-test; the result goes to the issue "Upstream releases: pins behind the latest" |
 | Release | `vX.Y.Z` tag, or the Release workflow | `release.yml` | validate, every image, smoke and the self-test on both architectures, then the push of exactly those images |

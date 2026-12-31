@@ -89,10 +89,10 @@ validate: ## Check versions.yaml against the build files and RELEASE.md; validat
 lint: ## Shellcheck the scripts and the OpENer entrypoint (the installed shellcheck, or a container when there is none)
 	@echo "Linting scripts..."
 	@if command -v shellcheck >/dev/null 2>&1; then \
-		shellcheck --severity=warning -x -P scripts scripts/*.sh adapters/opener/*.sh; \
+		shellcheck --severity=warning -x -P scripts scripts/*.sh adapters/opener/*.sh own/*/*.sh; \
 	else \
 		$(RETRY) docker run --rm -v "$(CURDIR):/mnt:ro" -w /mnt $(SHELLCHECK_IMAGE) \
-			--severity=warning -x -P scripts scripts/*.sh adapters/opener/*.sh; \
+			--severity=warning -x -P scripts scripts/*.sh adapters/opener/*.sh own/*/*.sh; \
 	fi
 
 # ── Go adapters: vet, race tests, govulncheck ────────────────────────────────

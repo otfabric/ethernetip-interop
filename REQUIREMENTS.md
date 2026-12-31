@@ -22,9 +22,11 @@ protocol-testing framework.
   one. In particular it knows nothing about `otfabric/go-ethernetip` outside
   documentation examples (CI checks adapters, fixtures, schemas, scripts,
   tests, the Makefile and `compose.yaml`). The one exception is `own/` with its
-  workflow: images of OT Fabric's own stacks, published for others to test
-  against (`own/go-ethernetip/README.md`). The rest of the repository does not
-  know them, and they are not part of a release.
+  workflows: images of OT Fabric's own stacks, published for others to test
+  against (`own/go-ethernetip/README.md`), and the clients against the
+  published simulator of OT Fabric's own tool (`own/ethernetipctl/README.md`).
+  The rest of the repository does not know them, and they are not part of a
+  release.
 - R1.2 A consumer depends on published images and the documented contract
   only. It does not need a checkout of this repository.
 - R1.3 No third-party code from here is copied into a consumer, and the

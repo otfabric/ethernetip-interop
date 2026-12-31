@@ -153,6 +153,9 @@ independent implementation and not part of a release of this repository, so its
 tags are go-ethernetip versions and `manifest.json` does not list it: see
 [own/go-ethernetip/README.md](own/go-ethernetip/README.md).
 
+The clients also run against the simulated Logix controller of OT Fabric's own
+tool: [own/ethernetipctl/README.md](own/ethernetipctl/README.md).
+
 ## Using the images from a library's tests
 
 A consumer needs Docker, the image references and its own test code. It does
@@ -213,6 +216,7 @@ ethernetip-interop/
 │   ├── logix/           a Logix-style controller (cpppo)
 │   └── opener-sample/   what OpENer's sample application serves
 ├── own/go-ethernetip/   OT Fabric's own stack behind the contract (not a reference, not in a release)
+├── own/ethernetipctl/   the clients against the simulated Logix controller of OT Fabric's own tool
 ├── schemas/             JSON Schemas of the capability and client result documents
 ├── scripts/             validate, smoke, cross-stack self-test (interop.sh), version check, latest upstream
 ├── tests/               cases.tsv, known-bugs.tsv (candidate upstreams), known-differences.tsv (between references)
