@@ -59,7 +59,7 @@ export REGISTRY VERSION TOOLS_REGISTRY PYTHON_IMAGE
 
 # image-% and smoke-% are pattern rules, which make ignores for .PHONY
 # targets: they depend on FORCE instead.
-.PHONY: help all ci validate documents lint test-go vulncheck images smoke interop capabilities print-adapters print-published-adapters run-opener run-cpppo buildx-setup buildx publish publish-arch publish-manifest digests clean FORCE
+.PHONY: help all ci validate documents lint test-go vulncheck images smoke interop capabilities print-adapters print-published-adapters run-opener run-cpppo buildx-setup buildx publish-arch publish-manifest digests clean FORCE
 FORCE:
 
 help: ## Show this help
@@ -226,41 +226,32 @@ buildx: ## Build every image for $(PLATFORMS) under emulation, without pushing (
 			--file adapters/$$a/Dockerfile . || exit 1; \
 	done
 
-publish: ## Build and push the multi-arch images under emulation, from one machine (requires VERSION=vX.Y.Z; the release workflow uses publish-arch and publish-manifest instead)
-	@if ! echo "$(VERSION)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$'; then \
-		echo "Error: VERSION must be in the form v<major>.<minor>.<patch>"; exit 1; fi
-	@for a in $(PUBLISHED_ADAPTERS); do \
-		echo "Publishing $$a $(VERSION) for $(PLATFORMS)..."; \
-		$(RETRY) docker buildx build $(builder_flag) --platform $(PLATFORMS) --push \
-			--build-arg BASE_REGISTRY=$(BASE_REGISTRY) --build-arg MAVEN_MIRROR=$(MAVEN_MIRROR) --build-arg ADAPTER_VERSION=$(VERSION) \
-			--tag $(call image,$$a):$(VERSION) \
-			--file adapters/$$a/Dockerfile . || exit 1; \
-	done
-
 # ── Multi-arch publish from native runners ────────────────────────────────────
 # The release workflow builds every adapter on an amd64 and on an arm64 runner
 # (no emulation), self-tests there and pushes what it tested as
-# <image>:<version>-<arch>. A last job joins the two into <image>:<version>.
+# <image>:<build>-<arch>, where the build has the run and its attempt. A last job
+# joins the two into <image>:<version>. No published tag is ever replaced.
 
 ARCH ?= $(shell uname -m | sed -e 's/^x86_64$$/amd64/' -e 's/^aarch64$$/arm64/')
 ARCHS ?= amd64 arm64
+# What one run of the release workflow pushes, before it is a version.
+BUILD ?= $(VERSION)-build.local
 
-publish-arch: ## Push the local images as <image>:$(VERSION)-$(ARCH) (build and self-test them first)
+publish-arch: ## Push the local images as <image>:$(BUILD)-$(ARCH) (build and self-test them first)
 	@if ! echo "$(VERSION)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$'; then \
 		echo "Error: VERSION must be in the form v<major>.<minor>.<patch>"; exit 1; fi
 	@for a in $(PUBLISHED_ADAPTERS); do \
 		got=$$(docker image inspect --format '{{.Architecture}}' $(call image,$$a):$(VERSION)) || exit 1; \
 		if [ "$$got" != "$(ARCH)" ]; then echo "Error: $$a:$(VERSION) is $$got, not $(ARCH)"; exit 1; fi; \
 		echo "Pushing $$a $(VERSION) for linux/$(ARCH)..."; \
-		docker tag $(call image,$$a):$(VERSION) $(call image,$$a):$(VERSION)-$(ARCH) || exit 1; \
-		$(RETRY) docker push --quiet $(call image,$$a):$(VERSION)-$(ARCH) || exit 1; \
+		scripts/push-image.sh $(call image,$$a):$(VERSION) $(call image,$$a):$(BUILD)-$(ARCH) || exit 1; \
 	done
 
-publish-manifest: ## Join the per-architecture images into the multi-arch <image>:$(VERSION)
+publish-manifest: ## Join the per-architecture images into the multi-arch <image>:$(VERSION), which is never replaced
 	@for a in $(PUBLISHED_ADAPTERS); do \
 		echo "Creating $$a $(VERSION) from: $(ARCHS)"; \
-		$(RETRY) docker buildx imagetools create --tag $(call image,$$a):$(VERSION) \
-			$(foreach arch,$(ARCHS),$(call image,$$a):$(VERSION)-$(arch)) || exit 1; \
+		scripts/join-images.sh $(call image,$$a):$(VERSION) \
+			$(foreach arch,$(ARCHS),$(call image,$$a):$(BUILD)-$(arch)) || exit 1; \
 		for arch in $(ARCHS); do \
 			$(RETRY) docker buildx imagetools inspect $(call image,$$a):$(VERSION) --format '{{json .Manifest}}' \
 				| tr -d ' \n' | grep -q "\"architecture\":\"$$arch\"" || { echo "Error: $$a:$(VERSION) has no linux/$$arch image"; exit 1; }; \
