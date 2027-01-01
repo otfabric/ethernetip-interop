@@ -21,8 +21,8 @@ ROOT="$(cd "${HERE}/../.." && pwd)"
 # shellcheck source=scripts/lib.sh
 source "${ROOT}/scripts/lib.sh"
 
-# The published image, by the digest of its multi-arch index: v0.16.0.
-export ADAPTER_IMAGE_ethernetipctl="${ADAPTER_IMAGE_ethernetipctl:-ghcr.io/otfabric/ethernetipctl@sha256:9abcd7f99040b464a22a9b88908fde3766e4b00985676b7c34d3028e2b24d024}"
+# The published image, by the digest of its multi-arch index: 0.19.0.
+export ADAPTER_IMAGE_ethernetipctl="${ADAPTER_IMAGE_ethernetipctl:-ghcr.io/otfabric/ethernetipctl@sha256:c98676b987d4526d1a4b66618464e9373ab1db491d9b8d141e31f29d71cfb375}"
 SERVER=ethernetipctl
 
 # A client that sends a write again when its answer is lost: the known
@@ -30,7 +30,7 @@ SERVER=ethernetipctl
 RESENDS=libplctag
 RESENDS_ID=libplctag-ethernetipctl-lost-answer
 RESENDS_WHY="libplctag puts a request without an answer back in its queue after 2 s, a write too, sends it again over a new connection and reports success: the controller did the write twice"
-RESENDS_URL="https://github.com/libplctag/libplctag/blob/1db46c3f3763d9711104dc09f005d0687f0ad2ab/src/libplctag/protocols/ab/session.c#L2165-L2180"
+RESENDS_URL="https://github.com/libplctag/libplctag/issues/705"
 
 ADAPTERS=("$@")
 [[ ${#ADAPTERS[@]} -gt 0 ]] || read -r -a ADAPTERS <<<"$(make -s -C "${ROOT}" print-adapters)"

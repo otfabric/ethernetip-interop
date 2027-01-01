@@ -124,6 +124,9 @@ func parseClientArgs(op string, argv []string) (*clientArgs, error) {
 	default:
 		return nil, fmt.Errorf("--transport %q: tcp or udp", a.transport)
 	}
+	if a.class > math.MaxUint16 || a.attribute > math.MaxUint16 {
+		return nil, errors.New("--class and --attribute: gologix has 16 bits for them")
+	}
 	if data != "" {
 		b, err := hex.DecodeString(data)
 		if err != nil {
@@ -183,6 +186,9 @@ func parseAttrPath(s string) (attrPath, error) {
 			return attrPath{}, fmt.Errorf("--path %q: %v", s, err)
 		}
 		v[i] = n
+	}
+	if v[0] > math.MaxUint16 || v[2] > math.MaxUint16 {
+		return attrPath{}, fmt.Errorf("--path %q: gologix has 16 bits for the class and the attribute", s)
 	}
 	return attrPath{v[0], v[1], v[2]}, nil
 }
@@ -534,6 +540,13 @@ func multipleGet(c *gologix.Client, a *clientArgs, r result) int {
 			return r.fail("failed", err)
 		}
 		reqs[i] = append([]byte{byte(gologix.CIPService_GetAttributeSingle), byte(path.Len() / 2)}, path.Bytes()...)
+	}
+	size := 2 + 2*len(reqs)
+	for _, q := range reqs {
+		size += len(q)
+	}
+	if size > math.MaxUint16 { // its offsets have 16 bits
+		return r.fail("failed", fmt.Errorf("a Multiple Service Packet of %d octets", size))
 	}
 	var body bytes.Buffer
 	n := len(reqs)

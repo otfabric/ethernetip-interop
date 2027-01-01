@@ -363,7 +363,7 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 		if err != nil {
 			return fail(res, err)
 		}
-		defer func() { _ = cn.Close(ctx) }()
+		defer func() { _ = cn.Close() }()
 		d = cn
 	}
 	switch op {
@@ -433,7 +433,10 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 	case "io":
 		return ioOp(ctx, cl, res, p.io, time.Duration(c.dur)*time.Millisecond)
 	case "read-tag":
-		lc := logix.NewClient(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		lc, err := logix.New(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		if err != nil {
+			return fail(res, err)
+		}
 		typ, vals, err := readTag(ctx, lc, c.tag, c.count)
 		if err != nil {
 			ce, isCIP := cipError(err)
@@ -448,7 +451,10 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 		// In sequence, one Read Tag each, as cpppo's adapter does: a target
 		// that serves Multiple Service Packets only over Class 3 still
 		// answers.
-		lc := logix.NewClient(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		lc, err := logix.New(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		if err != nil {
+			return fail(res, err)
+		}
 		out := []map[string]any{}
 		for _, t := range p.tagList {
 			r := map[string]any{"tag": t, "status": 0, "values": []any{}}
@@ -466,7 +472,10 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 		}
 		res["results"] = out
 	case "write-tag":
-		lc := logix.NewClient(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		lc, err := logix.New(d, logix.WithMaxData(maxData(c.connected, c.large)))
+		if err != nil {
+			return fail(res, err)
+		}
 		res["status"] = 0
 		if err := writeTag(ctx, lc, c.tag, p); err != nil {
 			ce, isCIP := cipError(err)
@@ -476,7 +485,10 @@ func exec(ctx context.Context, op string, c *clientFlags, p *prepared, res resul
 			res["status"] = int(ce.Status)
 		}
 	case "tag-list":
-		lc := logix.NewClient(d)
+		lc, err := logix.New(d)
+		if err != nil {
+			return fail(res, err)
+		}
 		tags, err := lc.ListTags(ctx, "")
 		if err != nil {
 			return fail(res, err)
@@ -530,7 +542,7 @@ func ioOp(ctx context.Context, cl *client.Client, res result, cfg scanner.IOConf
 	if err != nil {
 		return fail(res, err)
 	}
-	defer func() { _ = s.Close(ctx) }()
+	defer func() { _ = s.Close() }()
 	// OnInput sees each new input (a new sequence count); the packets,
 	// repeats of unchanged data included, are in Stats.
 	var (
@@ -571,7 +583,7 @@ func ioOp(ctx context.Context, cl *client.Client, res result, cfg scanner.IOConf
 	// The exchange is over: a Forward_Close that is not answered is
 	// recorded with status -1, not as a failed operation.
 	fc := map[string]any{"status": 0}
-	if err := conn.Close(ctx); err != nil {
+	if err := conn.Close(); err != nil {
 		if ce, isCIP := cipError(err); isCIP {
 			fc["status"], fc["extendedStatus"] = int(ce.Status), extended(ce.Extended)
 		} else {

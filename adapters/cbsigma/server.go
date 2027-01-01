@@ -287,7 +287,17 @@ func (c *controller) encodeStruct(d server.StructDef, v map[string]any, b []byte
 	return nil
 }
 
-// encodeAtomic is v as an elementary value, little-endian.
+// integerRange is the least and the greatest value of an integer type. The bounds of the
+// 64-bit types are the nearest float64 within them.
+var integerRange = map[uint16][2]float64{
+	enip.TypeSINT: {math.MinInt8, math.MaxInt8}, enip.TypeUSINT: {0, math.MaxUint8},
+	enip.TypeINT: {math.MinInt16, math.MaxInt16}, enip.TypeUINT: {0, math.MaxUint16},
+	enip.TypeDINT: {math.MinInt32, math.MaxInt32}, enip.TypeUDINT: {0, math.MaxUint32}, enip.TypeDWORD: {0, math.MaxUint32},
+	enip.TypeLINT: {math.MinInt64, 1<<63 - 1<<10}, enip.TypeULINT: {0, 1<<64 - 1<<11},
+}
+
+// encodeAtomic is v as an elementary value, little-endian. A value that the type cannot
+// hold is an error, not another value.
 func encodeAtomic(code uint16, v float64) ([]byte, error) {
 	le := binary.LittleEndian
 	switch code {
@@ -300,6 +310,9 @@ func encodeAtomic(code uint16, v float64) ([]byte, error) {
 			return []byte{1}, nil
 		}
 		return []byte{0}, nil
+	}
+	if r, ok := integerRange[code]; ok && !(v >= r[0] && v <= r[1]) {
+		return nil, fmt.Errorf("%v is no value of type 0x%04X", v, code)
 	}
 	i := int64(math.Round(v))
 	switch code {

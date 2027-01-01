@@ -49,11 +49,12 @@ it sends the write again over a new connection after 2 s and reports success,
 and the controller did it twice. The entry is in the script and covers exactly
 that: libplctag, this case, two writes over two connections, reported as done.
 Any other outcome fails, and so does the end of this one. It is observed
-behaviour of the pinned version; whether it is meant for writes is not known.
+behaviour of the pinned version, reported as
+[libplctag/libplctag#705](https://github.com/libplctag/libplctag/issues/705).
 
 ## The pin
 
-The digest is that of the multi-arch index of ethernetipctl v0.16.0. Move it
+The digest is that of the multi-arch index of ethernetipctl 0.19.0. Move it
 when a new version changes the simulated controller. No release of this
 repository contains or waits for it, and ethernetipctl tests its own code
 against the published client images, so neither repository needs a release of
