@@ -47,7 +47,10 @@ func emit(doc any) {
 		fmt.Fprintf(os.Stderr, "cannot encode document: %v\n", err)
 		os.Exit(1)
 	}
-	_, _ = os.Stdout.Write(append(b, '\n'))
+	if _, err := os.Stdout.Write(append(b, '\n')); err != nil {
+		fmt.Fprintf(os.Stderr, "cannot write document: %v\n", err)
+		os.Exit(1)
+	}
 }
 
 func logf(format string, args ...any) {
@@ -103,7 +106,10 @@ func printFixture(name string) int {
 	if err != nil {
 		return usage("no fixture %s", name)
 	}
-	_, _ = os.Stdout.Write(b)
+	if _, err := os.Stdout.Write(b); err != nil {
+		fmt.Fprintf(os.Stderr, "cannot write fixture: %v\n", err)
+		return 1
+	}
 	return 0
 }
 

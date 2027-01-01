@@ -76,7 +76,7 @@ One JSON object on one line ([schema](../schemas/capabilities.schema.json)):
 
 | | libplctag | gologix | pylogix | etherip | eiprs | nodeeip | eeip | lokieip | cbsigma |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Upstream | libplctag 2.7.3 (C) | gologix 0.46.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.0 (Go) |
+| Upstream | libplctag 2.7.3 (C) | gologix 0.46.0-beta (Go) | pylogix 1.1.8 (Python) | etherip 1.0-67 (Java) | rseip 0.3.1-2 (Rust) | node-ethernet-ip 2.0.0 (TypeScript) | EEIP.NET 1.6.0 (C#) | go-ethernet-ip 2022-12-29 (Go) | enip 0.2.1 (Go) |
 | Server (target) | yes (ab_server) | yes | no | no | no | no | no | no | yes |
 | Client (originator) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | Fixtures served | `logix` | `logix`, `adapter` | | | | | |  | `logix`, `logix-structures`, `logix-engineering` |
@@ -449,9 +449,6 @@ stacks' sources ([research notes](#where-these-come-from)).
 - Multiple Service Packet only connected and only with embedded Read / Write
   Tag (embedded Get_Attribute_Single replies are empty); unconnected 0x0A
   answers 0x08.
-- The tag list (0x55) ignores the requested attributes and sends instance
-  id, name and type only: pycomm3 and gologix's client fail on it
-  (`tagList` false).
 - Errors close the connection (0x28 then close, or no reply):
   `errorsCloseSession`. The adapter's tag provider keeps the fixture's types
   and sizes; USINT / ULINT cannot be served; names are case-insensitive.

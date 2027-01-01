@@ -287,11 +287,27 @@ func (c *controller) encodeStruct(d server.StructDef, v map[string]any, b []byte
 	return nil
 }
 
-// encodeAtomic is v as an elementary value, little-endian.
+// maxExact is the greatest integer that is certainly the one in the fixture: the numbers of
+// a fixture are read as float64, where 2^53+1 is read as 2^53.
+const maxExact = 1<<53 - 1
+
+// integerRange is the least and the greatest value of an integer type that the adapter takes.
+var integerRange = map[uint16][2]float64{
+	enip.TypeSINT: {math.MinInt8, math.MaxInt8}, enip.TypeUSINT: {0, math.MaxUint8},
+	enip.TypeINT: {math.MinInt16, math.MaxInt16}, enip.TypeUINT: {0, math.MaxUint16},
+	enip.TypeDINT: {math.MinInt32, math.MaxInt32}, enip.TypeUDINT: {0, math.MaxUint32}, enip.TypeDWORD: {0, math.MaxUint32},
+	enip.TypeLINT: {-maxExact, maxExact}, enip.TypeULINT: {0, maxExact},
+}
+
+// encodeAtomic is v as an elementary value, little-endian. A value that the type cannot
+// hold is an error, not another value.
 func encodeAtomic(code uint16, v float64) ([]byte, error) {
 	le := binary.LittleEndian
 	switch code {
 	case enip.TypeREAL:
+		if math.IsInf(float64(float32(v)), 0) && !math.IsInf(v, 0) {
+			return nil, fmt.Errorf("%v is no REAL", v)
+		}
 		return le.AppendUint32(nil, math.Float32bits(float32(v))), nil
 	case enip.TypeLREAL:
 		return le.AppendUint64(nil, math.Float64bits(v)), nil
@@ -301,7 +317,10 @@ func encodeAtomic(code uint16, v float64) ([]byte, error) {
 		}
 		return []byte{0}, nil
 	}
-	i := int64(math.Round(v))
+	if r, ok := integerRange[code]; ok && (!(v >= r[0] && v <= r[1]) || v != math.Trunc(v)) {
+		return nil, fmt.Errorf("%v is no value of type 0x%04X, or too large to be exact", v, code)
+	}
+	i := int64(v)
 	switch code {
 	case enip.TypeSINT, enip.TypeUSINT:
 		return []byte{byte(i)}, nil
@@ -309,10 +328,8 @@ func encodeAtomic(code uint16, v float64) ([]byte, error) {
 		return le.AppendUint16(nil, uint16(i)), nil
 	case enip.TypeDINT, enip.TypeUDINT, enip.TypeDWORD:
 		return le.AppendUint32(nil, uint32(i)), nil
-	case enip.TypeLINT:
+	case enip.TypeLINT, enip.TypeULINT:
 		return le.AppendUint64(nil, uint64(i)), nil
-	case enip.TypeULINT:
-		return le.AppendUint64(nil, uint64(v)), nil
 	}
 	return nil, fmt.Errorf("type 0x%04X is not elementary", code)
 }

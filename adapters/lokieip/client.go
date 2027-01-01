@@ -475,6 +475,13 @@ func multipleGet(s *session, a *clientArgs, r result) int {
 	for i, p := range a.paths {
 		reqs[i] = packet.NewMessageRouter(packet.ServiceGetAttributeSingle, attributePath(p.class, p.instance, p.attribute), nil).Encode()
 	}
+	size := 2 + 2*len(reqs)
+	for _, q := range reqs {
+		size += len(q)
+	}
+	if size > math.MaxUint16 { // its offsets have 16 bits
+		return r.fail("failed", fmt.Errorf("a Multiple Service Packet of %d octets", size))
+	}
 	var body bytes.Buffer
 	n := len(reqs)
 	_ = binary.Write(&body, binary.LittleEndian, uint16(n))

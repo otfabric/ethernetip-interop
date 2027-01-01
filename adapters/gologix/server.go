@@ -63,9 +63,9 @@ type fixture struct {
 	SchemaVersion string `json:"schemaVersion"`
 	Name          string `json:"name"`
 	Identity      struct {
-		VendorID     *int    `json:"vendorId"`
-		DeviceType   *int    `json:"deviceType"`
-		ProductCode  *int    `json:"productCode"`
+		VendorID     *uint16 `json:"vendorId"`
+		DeviceType   *uint16 `json:"deviceType"`
+		ProductCode  *uint16 `json:"productCode"`
 		Revision     string  `json:"revision"`
 		SerialNumber *uint32 `json:"serialNumber"`
 		ProductName  string  `json:"productName"`
@@ -76,7 +76,7 @@ type fixture struct {
 		Size     int    `json:"size"`
 	} `json:"assemblies"`
 	EchoOutputToInput bool              `json:"echoOutputToInput"`
-	Slot              int               `json:"slot"`
+	Slot              uint8             `json:"slot"`
 	Templates         []json.RawMessage `json:"templates"`
 	Tags              []fixtureTag      `json:"tags"`
 }
@@ -586,7 +586,7 @@ func runTarget(args []string) int {
 	// connection path starts.
 	router := gologix.NewRouter()
 	tags := newTagProvider(fx)
-	router.Handle([]byte{1, byte(fx.Slot)}, tags)
+	router.Handle([]byte{1, fx.Slot}, tags)
 	router.Handle([]byte{0x20, 0x02}, tags)
 	router.Handle([]byte{}, tags)
 	if hasClass1(fx) {
@@ -596,9 +596,9 @@ func runTarget(args []string) int {
 	srv.Logger = srvLogger()
 	ma, mi, _ := revision(fx.Identity.Revision)
 	// gologix keeps the Identity attributes as int16/uint32/string.
-	srv.Attributes[1] = int16(uint16(*fx.Identity.VendorID))
-	srv.Attributes[2] = int16(uint16(*fx.Identity.DeviceType))
-	srv.Attributes[3] = int16(uint16(*fx.Identity.ProductCode))
+	srv.Attributes[1] = int16(*fx.Identity.VendorID)
+	srv.Attributes[2] = int16(*fx.Identity.DeviceType)
+	srv.Attributes[3] = int16(*fx.Identity.ProductCode)
 	srv.Attributes[4] = int16(uint16(ma | mi<<8))
 	srv.Attributes[6] = *fx.Identity.SerialNumber
 	srv.Attributes[7] = fx.Identity.ProductName
