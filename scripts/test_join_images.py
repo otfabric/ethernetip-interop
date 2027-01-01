@@ -32,14 +32,16 @@ if args[0] == "create":
     place(tag).write_text(os.environ.get("OTHER") or "".join(place(s).read_text() for s in sources))
     sys.exit(0)
 if os.environ.get("BROKEN") and args[-1].endswith(os.environ["BROKEN"]):
-    sys.exit("ERROR: denied: permission_denied")
+    sys.exit(os.environ.get("SAYS", "ERROR: denied: permission_denied"))
 if not place(args[-1]).exists():
     sys.exit("ERROR: %s: not found" % args[-1])
 digests = place(args[-1]).read_text().split()
+platform = lambda digest: {"os": "linux", "architecture": os.environ.get("SWAPPED") and args[-1].endswith(":v1") and {"a": "arm64", "b": "amd64"}[digest[7]] or {"a": "amd64", "b": "arm64"}.get(digest[7], "unknown")}
 if "--raw" in args:
-    print(json.dumps({"manifests": [{"digest": d} for d in digests]} if len(digests) > 1 else {"config": {"digest": digests[0].replace("sha256:", "sha256:config-")}}))
+    print(json.dumps({"manifests": [{"digest": d, "platform": platform(d)} for d in digests]} if len(digests) > 1 else {"config": {"digest": digests[0].replace("sha256:", "sha256:config-")}}))
 else:
-    print(digests[0], end="")  # as docker does: no newline
+    image = "linux/%s " % platform(digests[0])["architecture"] if ".Image." in " ".join(args) else ""
+    print(image + digests[0], end="")  # as docker does: no newline
 """
 
 
@@ -52,7 +54,7 @@ class Join(unittest.TestCase):
         docker = Path(tmp.name) / "docker"
         docker.write_text(DOCKER)
         docker.chmod(0o755)
-        self.env = {**os.environ, "PATH": "%s:%s" % (tmp.name, os.environ["PATH"]), "REGISTRY": str(self.registry), "RETRY_DELAY": "0"}
+        self.env = {**os.environ, "PATH": "%s:%s" % (tmp.name, os.environ["PATH"]), "REGISTRY": str(self.registry), "RETRY_DELAY": "0", "GITHUB_ACTIONS": "true"}
         self.put("b1-amd64", "sha256:a1")
         self.put("b1-arm64", "sha256:b1", "sha256:b1-provenance")
 
@@ -99,6 +101,32 @@ class Join(unittest.TestCase):
                 self.assertIn(why, done.stderr)
                 self.assertIsNone(self.published())
 
+    NOT_ABSENT = (
+        "ERROR: failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://r/token: 404 Not Found",
+        "ERROR: r/other:v1: not found",
+        "r/x:v1: not found",
+    )
+
+    def test_another_not_found_is_not_a_free_tag(self):
+        for says in self.NOT_ABSENT:
+            with self.subTest(says):
+                done = self.join("b1-amd64", "b1-arm64", BROKEN=":v1", SAYS=says)
+                self.assertEqual(done.returncode, 1)
+                self.assertIn("is not known", done.stderr)
+                self.assertIsNone(self.published())
+
+    def test_the_images_under_the_wrong_architecture(self):
+        self.join("b1-amd64", "b1-arm64")
+        done = self.join("b1-amd64", "b1-arm64", SWAPPED="1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("a published tag is not replaced", done.stderr)
+
+    def test_outside_a_workflow(self):
+        done = self.join("b1-amd64", "b1-arm64", GITHUB_ACTIONS="")
+        self.assertEqual((done.returncode, self.published()), (1, None))
+        done, did = self.push("sha256:config-a1", GITHUB_ACTIONS="")
+        self.assertEqual((done.returncode, did), (1, []))
+
     def test_a_missing_architecture(self):
         self.assertEqual(self.join("b1-amd64", "b9-arm64").returncode, 1)
         self.assertIsNone(self.published())
@@ -142,6 +170,12 @@ class Join(unittest.TestCase):
         done, did = self.push("sha256:config-a1", BROKEN=":b1-amd64")
         self.assertEqual((done.returncode, did), (1, []))
         self.assertIn("is not known", done.stderr)
+
+    def test_push_when_another_thing_is_not_found(self):
+        for says in self.NOT_ABSENT:
+            with self.subTest(says):
+                done, did = self.push("sha256:config-a1", BROKEN=":b1-amd64", SAYS=says.replace("v1", "b1-amd64"))
+                self.assertEqual((done.returncode, did), (1, []))
 
     def test_push_usage(self):
         self.assertEqual(subprocess.run([PUSH, "one"], env=self.env, capture_output=True, timeout=60).returncode, 2)
