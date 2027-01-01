@@ -8,7 +8,9 @@ import (
 	enip "github.com/cB-Sigma/enip"
 )
 
-// A value of the fixture that its type cannot hold is an error, not another value.
+// A value of the fixture that its type cannot hold is an error, not another value. So is an
+// integer that reading it as a float64 may have changed: -9223372036854775809 is read as
+// -9223372036854775808.
 func TestEncodeAtomicRange(t *testing.T) {
 	for _, c := range []struct {
 		code uint16
@@ -22,8 +24,9 @@ func TestEncodeAtomicRange(t *testing.T) {
 		{enip.TypeDINT, math.MinInt32, "00000080"}, {enip.TypeDINT, math.MaxInt32 + 1, ""},
 		{enip.TypeUDINT, math.MaxUint32, "ffffffff"}, {enip.TypeUDINT, math.MaxUint32 + 1, ""},
 		{enip.TypeDWORD, math.MaxUint32, "ffffffff"}, {enip.TypeDWORD, -1, ""},
-		{enip.TypeLINT, math.MinInt64, "0000000000000080"}, {enip.TypeLINT, 1 << 63, ""},
-		{enip.TypeULINT, 1 << 63, "0000000000000080"}, {enip.TypeULINT, 1 << 64, ""}, {enip.TypeULINT, -1, ""},
+		{enip.TypeLINT, -(1<<53 - 1), "010000000000e0ff"}, {enip.TypeLINT, 1 << 53, ""}, {enip.TypeLINT, -(1 << 53), ""},
+		{enip.TypeULINT, 1<<53 - 1, "ffffffffffff1f00"}, {enip.TypeULINT, 1 << 53, ""}, {enip.TypeULINT, -1, ""},
+		{enip.TypeDINT, 1.5, ""}, {enip.TypeREAL, math.MaxFloat32, "ffff7f7f"}, {enip.TypeREAL, 1e100, ""}, {enip.TypeREAL, -1e39, ""},
 		{enip.TypeDINT, math.NaN(), ""}, {enip.TypeDINT, math.Inf(1), ""},
 		{enip.TypeREAL, 1.5, "0000c03f"}, {enip.TypeBOOL, 1, "01"},
 	} {
