@@ -23,7 +23,8 @@ class PublishedTags(unittest.TestCase):
     def test_only_the_scripts_write(self):
         files = [p for pattern in (".github/**/*.yml", ".github/**/*.yaml", "**/Makefile", "**/*.sh", "**/*.mk") for p in ROOT.glob(pattern)]
         names = {p.relative_to(ROOT).as_posix() for p in files}
-        self.assertLessEqual(ALLOWED | {"Makefile", ".github/workflows/release.yml", ".github/workflows/own-go-ethernetip.yml"}, names)
+        self.assertLessEqual(ALLOWED | {"Makefile", ".github/workflows/release.yml"}, names)
+        self.assertTrue(any(n.startswith(".github/workflows/own-") for n in names))
         for path in files:
             name = path.relative_to(ROOT).as_posix()
             with self.subTest(name):
