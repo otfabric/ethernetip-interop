@@ -24,8 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write   # create the GitHub release
-  packages: write   # push to GHCR
+  contents: read
 
 env:
   REGISTRY: ghcr.io/otfabric
@@ -47,6 +46,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
+      build: ${{ steps.resolve.outputs.tag }}-build.${{ github.run_id }}.${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,6 +60,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           BUMP: ${{ inputs.bump || 'patch' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch --tags --force origin
@@ -82,17 +83,28 @@ jobs:
             || { echo "::error::versions.yaml does not say interop_version: \"${tag#v}\""; exit 1; }
           scripts/release-notes.sh "${tag}" > /dev/null \
             || { echo "::error::RELEASE.md has no notes for ${tag}"; exit 1; }
+          # Also for a tag that is pushed again, or a run that is repeated: the
+          # images of a release stay what they are.
+          releases=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name')
+          if grep -qxF "${tag}" <<< "${releases}"; then
+            echo "::error::${tag} is released, and a release is not replaced: raise interop_version"
+            exit 1
+          fi
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "releasing ${tag} (from ${EVENT_NAME})"
 
   # One job per architecture on a runner of that architecture: every image is
   # built natively and self-tested, and exactly those images are pushed, as
-  # <image>:<version>-<arch>.
+  # <image>:<version>-build.<run>.<attempt>-<arch>. No tag is ever replaced
+  # (scripts/push-image.sh).
   build:
     name: Build, test, push (${{ matrix.arch }})
     needs: version
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write   # push to GHCR
     strategy:
       fail-fast: true
       matrix:
@@ -103,6 +115,7 @@ jobs:
             runner: ubuntu-24.04-arm
     env:
       VERSION: ${{ needs.version.outputs.tag }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -141,18 +154,23 @@ jobs:
           scripts/retry.sh scripts/ghcr-login.sh "${{ github.actor }}" "${RUNNER_TEMP}/ghcr-token"
           rm -f "${RUNNER_TEMP}/ghcr-token"
 
-      - name: Push the tested images as ${{ needs.version.outputs.tag }}-${{ matrix.arch }}
+      - name: Push the tested images as ${{ needs.version.outputs.build }}-${{ matrix.arch }}
         run: make publish-arch ARCH=${{ matrix.arch }}
 
-  # Joins the per-architecture images into the multi-arch tag and publishes
-  # the release. Nothing is built here.
+  # Joins the per-architecture images into the multi-arch tag, which is never
+  # replaced (scripts/join-images.sh), and publishes the release. Nothing is
+  # built here.
   release:
     name: Multi-arch manifest and release
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [version, build]
+    permissions:
+      contents: write   # create the GitHub release
+      packages: write   # push to GHCR
     env:
       VERSION: ${{ needs.version.outputs.tag }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
 
@@ -227,11 +245,9 @@ jobs:
           cat "${RUNNER_TEMP}/release-body.md"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          body_path: ${{ runner.temp }}/release-body.md
-          files: |
-            manifest.json
-            checksums.txt
+        # Fails when the release is there already.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${VERSION}" --target "${GITHUB_SHA}" --title "${VERSION}"
+          --notes-file "${RUNNER_TEMP}/release-body.md" manifest.json checksums.txt

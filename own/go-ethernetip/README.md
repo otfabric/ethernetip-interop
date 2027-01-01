@@ -4,7 +4,7 @@
 EtherNet/IP stack, behind the [container contract](../../docs/CONTAINER_CONTRACT.md),
 so that other stacks can test against it. Anything that uses an
 `ethernetip-interop-<adapter>` image can use this one in its place. Unlike those,
-it is not a reference: its tags are go-ethernetip versions, and no harness
+it is not a reference: its tags name go-ethernetip versions, and no harness
 release or `manifest.json` contains it.
 
 **For testing only.** It runs an unauthenticated EtherNet/IP target that accepts
@@ -32,9 +32,9 @@ Class 1 I/O needs your originator on the same Docker network, without NAT
 ([Networking](../../docs/CONTAINER_CONTRACT.md#networking)); explicit messaging
 also works through `-p 127.0.0.1:44818:44818`.
 
-`<tag>` is a go-ethernetip version such as `v0.5.2`, or `latest`, the newest one
-published. A rebuild of a version replaces its tag, so pin the digest if you need
-an exact build. The digest is in the summary of the
+`<tag>` is a go-ethernetip version with the run that built the image, such as
+`v0.27.0-r12.1`, or `latest`, the newest one published. Only `latest` moves: a
+rebuild of a version is another tag. The digest is in the summary of the
 [workflow run](https://github.com/otfabric/ethernetip-interop/actions/workflows/own-go-ethernetip.yml),
 and `docker run --rm <image> version` prints the versions.
 
@@ -67,7 +67,7 @@ Run the **Own stack (go-ethernetip)** workflow by hand, from `main`. It finds th
 latest go-ethernetip release and the latest harness release, and prints them. It
 builds the image, runs the smoke test and the cross-stack self-test against the
 thirteen reference images of that harness release on both architectures, then
-publishes `:<go-ethernetip version>` and `:latest`. Run from a branch, it stops
+publishes `:<go-ethernetip version>-r<run number>.<attempt>` and moves `:latest`. Run from a branch, it stops
 before publishing. Nothing runs it automatically, so after a go-ethernetip
 release the image stays on the old version until someone does.
 
@@ -84,6 +84,25 @@ image of the Dockerfile and with `go.mod` as committed:
 ```sh
 make -f own/go-ethernetip/Makefile test vulncheck          # from the repository root
 ```
+
+### Tags from before 2027-01-01
+
+They are go-ethernetip versions alone, such as `v0.22.0`, and a rebuild of a
+version replaced its tag. They stay as they are, and none is pushed again. Where a
+result names such a tag, its digest says which build it was.
+
+`v0.22.0` is known to have been published twice, both times from `main` on
+2026-12-30. Both images can still be pulled by digest:
+
+| Published | Commit | Digest of the multi-arch image | |
+|---|---|---|---|
+| 15:39 UTC ([run](https://github.com/otfabric/ethernetip-interop/actions/runs/52782856126)) | 02f99d9 | `sha256:f7873b57e224c4551b8bdabd8777daf0c3ba05547c68c6b6e6f5a146610fd9f4` | The client reads an element of a BOOL array wrongly |
+| 16:08 UTC ([run](https://github.com/otfabric/ethernetip-interop/actions/runs/52788119504)) | 478aa1b | `sha256:db11f618489202d2430be11bb2c31d08c7868b8d3a1e69ed24b15616b3021d98` | That corrected (#91). What `v0.22.0` names now |
+
+The workflow replaced a tag without looking. It now refuses to, and so does the
+Release workflow for the reference images: `scripts/push-image.sh` and
+`scripts/join-images.sh` leave a tag that has the same image, and fail on one that
+has another, or when the registry does not say.
 
 ## How it behaves
 

@@ -4,7 +4,7 @@
 
 1. Write the notes of the version below and set `interop_version` in `versions.yaml` to it, in the same change. `make validate` (and CI) fails when RELEASE.md has no notes for `interop_version`.
 2. `make ci` on the commit to release.
-3. Run the `Release` workflow on `main` from the Actions tab and pick the bump (`patch` by default, `minor` or `major`) that gives `vX.Y.Z`, or push the tag `vX.Y.Z` yourself. The release workflow runs one job on an amd64 runner and one on an arm64 runner: each validates (including the notes of the tag), builds every image natively with `ADAPTER_VERSION` set to the tag, runs the smoke test and the cross-stack self-test on those images and pushes exactly those images to GHCR as `<image>:vX.Y.Z-amd64` and `-arm64`. A last job joins the two into the multi-arch `<image>:vX.Y.Z` and creates the GitHub release with the notes and the image digests in its body, `manifest.json` (upstream pins and the digests of the multi-arch images) and `checksums.txt`.
+3. Run the `Release` workflow on `main` from the Actions tab and pick the bump (`patch` by default, `minor` or `major`) that gives `vX.Y.Z`, or push the tag `vX.Y.Z` yourself. The release workflow runs one job on an amd64 runner and one on an arm64 runner: each validates (including the notes of the tag), builds every image natively with `ADAPTER_VERSION` set to the tag, runs the smoke test and the cross-stack self-test on those images and pushes exactly those images to GHCR as `<image>:vX.Y.Z-build.<run>.<attempt>-amd64` and `-arm64`. A last job joins the two into the multi-arch `<image>:vX.Y.Z` and creates the GitHub release with the notes and the image digests in its body, `manifest.json` (upstream pins and the digests of the multi-arch images) and `checksums.txt`.
 4. Consumers pin the digests.
 
 The notes are the body of the GitHub release, followed by the image digests:
@@ -14,7 +14,7 @@ every otfabric repository and the rule of the shared release workflow, so:
 one section per version, newest first, each ending with a `---` line, and no
 `---` line inside a section.
 
-Tags are immutable. A fix is a new version.
+Tags are immutable, and the scripts that push them enforce it. A fix is a new version. When a release breaks off after its images were joined, repeat only the failed job: a new run builds other images, and the version tag refuses them.
 
 The `ethernetip-interop-otfabric` image is not part of these releases. It has its own
 manual workflow and no releases (`own/go-ethernetip/README.md`).

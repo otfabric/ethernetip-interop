@@ -3,8 +3,11 @@ run-name: "Build ethernetip-interop-otfabric from the latest go-ethernetip, by @
 
 # Manual only. Builds ghcr.io/otfabric/ethernetip-interop-otfabric from the latest
 # go-ethernetip release, tests it with the self-tests and references of the latest
-# harness release and, when run from main, publishes it as :<go-ethernetip version>
-# and :latest.
+# harness release and, when run from main, publishes it as
+# :<go-ethernetip version>-r<number of this run>.<attempt>, which is never
+# replaced, and moves :latest to it. Another build of the same version is another
+# tag (otfabric/engineering ADR-0012). A push finds the same image and leaves it,
+# or finds another one and fails (scripts/push-image.sh, scripts/join-images.sh).
 #
 # Nothing is committed, and nothing else waits for this: no pin to bump, no
 # release, no schedule. So no release loop can form (own/go-ethernetip/README.md).
@@ -35,6 +38,7 @@ jobs:
       upstream: ${{ steps.version.outputs.upstream }}
       revision: ${{ steps.version.outputs.revision }}
       harness: ${{ steps.version.outputs.harness }}
+      build: ${{ steps.version.outputs.upstream }}-r${{ github.run_number }}.${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +48,7 @@ jobs:
         env:
           SHA: ${{ github.sha }}
           REF: ${{ github.ref_name }}
+          RUN: ${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           upstream=$(git ls-remote --tags --refs https://github.com/otfabric/go-ethernetip.git 'v[0-9]*' \
             | sed 's,.*refs/tags/,,' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
@@ -53,7 +58,8 @@ jobs:
           [ -n "${revision}" ] || revision=$(git ls-remote --tags https://github.com/otfabric/go-ethernetip.git "refs/tags/${upstream}" | cut -f1)
           harness=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
           [ -n "${harness}" ] || { echo "::error::no harness release found"; exit 1; }
-          if [ "${REF}" = "main" ]; then publish="yes: ${IMAGE}:${upstream} and ${IMAGE}:latest"; else publish="no: not run from main"; fi
+          BUILD_TAG="${upstream}-r${RUN}"
+          if [ "${REF}" = "main" ]; then publish="yes: ${IMAGE}:${BUILD_TAG} and ${IMAGE}:latest"; else publish="no: not run from main"; fi
           {
             echo "upstream=${upstream}"
             echo "revision=${revision}"
@@ -66,7 +72,7 @@ jobs:
             echo "|---|---|"
             echo "| go-ethernetip (latest release) | \`${upstream}\` |"
             echo "| go-ethernetip commit | \`${revision}\` |"
-            echo "| Image tag | \`${upstream}\` |"
+            echo "| Image tag | \`${BUILD_TAG}\` |"
             echo "| Reference images (latest harness release) | \`${harness}\` |"
             echo "| This repository | \`${REF}\` at \`${SHA}\` |"
             echo "| Publish | ${publish} |"
@@ -92,6 +98,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.harness }}
       UPSTREAM: ${{ needs.version.outputs.upstream }}
       REVISION: ${{ needs.version.outputs.revision }}
+      BUILD: ${{ needs.version.outputs.build }}
       ADAPTER_IMAGE_otfabric: ghcr.io/otfabric/ethernetip-interop-otfabric:ci
     steps:
       - uses: actions/checkout@v7
@@ -155,7 +162,7 @@ jobs:
             reports/
           if-no-files-found: ignore
 
-      - name: Push the tested image as <version>-<arch>
+      - name: Push the tested image as <version>-r<run>.<attempt>-<arch>
         if: github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -163,11 +170,10 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
-          docker tag "${ADAPTER_IMAGE_otfabric}" "${IMAGE}:${UPSTREAM}-${ARCH}"
-          scripts/retry.sh docker push --quiet "${IMAGE}:${UPSTREAM}-${ARCH}"
+          scripts/push-image.sh "${ADAPTER_IMAGE_otfabric}" "${IMAGE}:${BUILD}-${ARCH}"
 
   publish:
-    name: Publish ${{ needs.version.outputs.upstream }} and latest
+    name: Publish ${{ needs.version.outputs.build }} and latest
     needs: [version, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -176,7 +182,7 @@ jobs:
       contents: read
       packages: write
     env:
-      UPSTREAM: ${{ needs.version.outputs.upstream }}
+      BUILD: ${{ needs.version.outputs.build }}
     steps:
       - uses: actions/checkout@v7
       - name: Join the architectures
@@ -185,13 +191,14 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${ACTOR}" --password-stdin
-          scripts/retry.sh docker buildx imagetools create --tag "${IMAGE}:${UPSTREAM}" --tag "${IMAGE}:latest" \
-            "${IMAGE}:${UPSTREAM}-amd64" "${IMAGE}:${UPSTREAM}-arm64"
-          digest=$(scripts/retry.sh docker buildx imagetools inspect "${IMAGE}:${UPSTREAM}" --format '{{.Manifest.Digest}}')
+          scripts/join-images.sh "${IMAGE}:${BUILD}" "${IMAGE}:${BUILD}-amd64" "${IMAGE}:${BUILD}-arm64"
+          digest=$(scripts/retry.sh docker buildx imagetools inspect "${IMAGE}:${BUILD}" --format '{{.Manifest.Digest}}')
+          # The one tag that moves.
+          scripts/retry.sh docker buildx imagetools create --tag "${IMAGE}:latest" "${IMAGE}@${digest}"
           {
             echo "## Published"
             echo
-            echo "- \`${IMAGE}:${UPSTREAM}\`"
+            echo "- \`${IMAGE}:${BUILD}\`"
             echo "- \`${IMAGE}:latest\`"
             echo "- \`${IMAGE}@${digest}\`"
           } | tee -a "$GITHUB_STEP_SUMMARY"
